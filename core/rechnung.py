@@ -235,7 +235,7 @@ def neue_rechnung():
             default=default_kat if default_kat in ["gebueh_core.json", "gebueh_1985.json"] else "gebueh_core.json",
         ).ask()
         katalog_path = CORE_FILE if katalog_wahl == "gebueh_core.json" else FULL_FILE
-        katalog = load_json(BASE_DIR / katalog_wahl)["ziffern"]
+        katalog = load_json(katalog_path)["ziffern"]
         analog_liste = load_json(ANALOG_FILE) if ANALOG_FILE.exists() else []
         analog_map = {a["code"]: a for a in analog_liste}
 
