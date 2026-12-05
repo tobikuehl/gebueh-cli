@@ -36,7 +36,8 @@
 <div class="header">
   <div>
     <div class="praxis-title">{{ praxis.name }}</div>
-    <div>{{ praxis.inhaber }} · {{ praxis.berufsbezeichnung }}</div>
+  <div>{% if praxis.titel %}{{ praxis.titel }} {% endif %}{{ praxis.inhaber }} · {{ praxis.berufsbezeichnung }}</div>
+  {% if praxis.co %}<div>{{ praxis.co }}</div>{% endif %}
   </div>
   <div class="praxis-meta">
     {{ praxis.strasse }}, {{ praxis.plz_ort }}<br>
@@ -97,6 +98,8 @@
   {% for begruendung in analog_begruendungen %}
   <p>* {{ begruendung }}</p>
   {% endfor %}
+  {% if praxis.verbaende %}<p><strong>Mitgliedschaft:</strong> {{ praxis.verbaende | join(" · ") }}</p>{% endif %}
+  {% if praxis.qualifikation_hinweis %}<p>{{ praxis.qualifikation_hinweis }}</p>{% endif %}
   <p>{{ praxis.umsatzsteuer_hinweis }}</p>
   {% if tarif_hinweis %}<p>{{ tarif_hinweis }}</p>{% endif %}
 </div>
