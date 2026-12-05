@@ -28,7 +28,7 @@ Entwickelt nach dem Local-First-Prinzip ohne Cloud-Abhängigkeiten oder Datenban
 
 ## Installation & Einrichtung
 ```bash
-git clone https://github.com
+git clone https://github.com/tobikuehl/gebueh-cli
 cd gebueh-cli
 ./install.sh
 ```
