@@ -30,5 +30,5 @@ zahlungsziel_tage = 14
 rechnungs_praefix = ""
 
 [tarif_hinweise]
-gebueh = "Die Abrechnung erfolgt auf Grundlage des Gebührenverzeichnisses für Heilpraktiker (GebüH 1985). Eine vollständige Erstattung durch private Krankenversicherungen, Zusatzversicherungen, Beihilfestellen oder gesetzliche Krankenkassen (Satzungsleistungen) kann nicht garantiert werden."
+gebueh = "Die Abrechnung erfolgt auf Grundlage des Gebührenverzeichnisses für Heilpraktiker (GebüH von 1985). Eine vollständige Erstattung durch private Krankenversicherungen, Zusatzversicherungen, Beihilfestellen oder gesetzliche Krankenkassen (Satzungsleistungen) kann nicht garantiert werden."
 honorar = "Die Abrechnung erfolgt gemäß individueller Honorarvereinbarung."
