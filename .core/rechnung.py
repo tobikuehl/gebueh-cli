@@ -401,11 +401,12 @@ def rechnungen_anzeigen():
 
 def main():
     parser = argparse.ArgumentParser(description="GebüH-CLI Rechnungsstellung")
-    parser.add_argument("--action", choices=["neu", "analog", "liste", "patient"])
+    parser.add_argument("--action", choices=["neu", "status", "analog", "liste", "patient"])
     args = parser.parse_args()
 
     action_map = {
         "neu": neue_rechnung,
+        "status": status_aendern,
         "analog": analogziffer_anlegen,
         "liste": rechnungen_anzeigen,
         "patient": patient_anlegen,
@@ -419,6 +420,7 @@ def main():
             "GebüH-CLI – Hauptmenü:",
             choices=[
                 questionary.Choice("Neue Rechnung erstellen", value="neu"),
+                questionary.Choice("Rechnungsstatus ändern (bezahlt/offen)", value="status"),
                 questionary.Choice("Neue Analogziffer anlegen", value="analog"),
                 questionary.Choice("Neuen Patienten anlegen", value="patient"),
                 questionary.Choice("Rechnungsverzeichnis anzeigen", value="liste"),
