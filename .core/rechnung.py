@@ -100,32 +100,60 @@ def analogziffer_anlegen():
 
     existing_codes = {a["code"] for a in analog_liste}
     default_code = f"A{len(analog_liste) + 1}"
-    code = questionary.text("Kürzel der Analogziffer:", default=default_code).ask().strip()
-    if code in existing_codes:
-        print(f"✖ Code '{code}' existiert bereits.")
+    code = questionary.text("Kürzel der Analogziffer (z. B. A3 oder 34.1-BH):", default=default_code).ask().strip()
+    if not code or code in existing_codes:
+        print(f"✖ Code '{code}' ungültig oder existiert bereits.")
         return
 
-    analog_zu = questionary.text("Analog zu welcher GebüH-Ziffer (z. B. 21.1 oder 34.1):").ask().strip()
-    if analog_zu not in full_katalog:
-        print(f"⚠ Hinweis: Ziffer '{analog_zu}' steht nicht im GebüH-Katalog.")
+    ziffern_choices = [
+        questionary.Choice(
+            title=f"{z:>5} | {info['beschreibung']} ({info['min']:.2f}–{info['max']:.2f} €)",
+            value=z,
+        )
+        for z, info in full_katalog.items()
+    ]
 
-    default_betrag = f"{full_katalog[analog_zu]['max']:.2f}" if analog_zu in full_katalog else "26.00"
-    beschreibung = questionary.text("Leistungsbeschreibung auf der Rechnung:").ask().strip()
-    betrag = float(questionary.text("Standardbetrag in EUR:", default=default_betrag).ask().replace(",", "."))
-    begruendung = questionary.text(
-        "Begründung (erscheint als Fußnote):",
-        default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
+    analog_zu = questionary.select(
+        "GebüH-Basisziffer auswählen (einfach tippen zum Filtern):",
+        choices=ziffern_choices,
+        use_search_filter=True,
+        use_jk_keys=False,
+    ).ask()
+    if not analog_zu:
+        return
+
+    ist_analog = questionary.confirm(
+        "Ist dies eine echte Analog-Bewertung (mit Analog-Vermerk & Begründung auf dem PDF)?",
+        default=True,
+    ).ask()
+
+    basis_info = full_katalog[analog_zu]
+    default_betrag = f"{basis_info['max']:.2f}"
+    default_beschr = basis_info["beschreibung"] if not ist_analog else f" analog Ziffer {analog_zu}"
+
+    beschreibung = questionary.text(
+        "Leistungsbeschreibung auf der Rechnung:",
+        default="" if ist_analog else basis_info["beschreibung"],
     ).ask().strip()
+    betrag = float(questionary.text("Betrag in EUR:", default=default_betrag).ask().replace(",", "."))
+
+    begruendung = ""
+    if ist_analog:
+        begruendung = questionary.text(
+            "Begründung (erscheint als Fußnote):",
+            default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
+        ).ask().strip()
 
     analog_liste.append({
         "code": code,
         "analog_zu": analog_zu,
+        "ist_analog": ist_analog,
         "beschreibung": beschreibung,
         "betrag": betrag,
         "begruendung": begruendung,
     })
     save_json(ANALOG_FILE, analog_liste)
-    print(f"✔ Analogziffer '{code}' (analog {analog_zu}) in {ANALOG_FILE.name} gespeichert.")
+    print(f"✔ Eintrag '{code}' (Basis {analog_zu}) in {ANALOG_FILE.name} gespeichert.")
 
 
 def plausibilitaetspruefung(patient_id: str, positionen: list[dict], katalog: dict, tarif: str) -> list[str]:
