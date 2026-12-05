@@ -12,8 +12,11 @@ PYTHON="$REPO_DIR/.venv/bin/python"
 SCRIPT="$REPO_DIR/.core/rechnung.py"
 DIALOG=$(grep -E '^dialog\s*=' "$REPO_DIR/config.toml" | head -n1 | cut -d'"' -f2)
 
-if [[ "${1:-}" == "--tui" ]] || [[ "$DIALOG" == "tui" ]]; then
-    exec "$PYTHON" "$SCRIPT" "${@/--tui/}"
+if [[ "${1:-}" == "--tui" ]]; then
+    shift
+    exec "$PYTHON" "$SCRIPT" "$@"
+elif [[ "$DIALOG" == "tui" ]]; then
+    exec "$PYTHON" "$SCRIPT" "$@"
 fi
 
 ACTION=""
