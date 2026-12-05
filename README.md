@@ -81,10 +81,13 @@ gebueh-cli/
 │   └── gebueh_analog.json
 ├── archiv/                          # Generierte Rechnungs-PDFs (git-ignored)
 ├── .core/                           # Programmlogik & GebüH-1985-Referenz
-│   ├── rechnung.py
-│   ├── vorlage.html
-│   ├── gebueh_1985.json
-│   └── gebueh_1985.sha256
+│   ├── rechnung.py                  # Einstiegspunkt & Hauptmenü
+│   ├── storage.py                   # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
+│   ├── gebueh.py                    # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
+│   ├── dialogs.py                   # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
+│   ├── vorlage.html                 # HTML/CSS-Rechnungstemplate
+│   ├── gebueh_1985.json             # Referenzkatalog
+│   └── gebueh_1985.sha256           # Prüfsumme
 └── .templates/                      # Anonymisierte Vorlagen fürs Git-Repo
     ├── gebueh-cli.desktop.example
     ├── config.example.toml
