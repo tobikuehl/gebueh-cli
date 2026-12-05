@@ -1,3 +1,3 @@
-id;anrede;titel;vorname;nachname;geburtsdatum;strasse;plz;ort;tarif
-P001;Frau;;Mara;Mustermann;1980-05-14;Beispielweg 3;10115;Berlin;gebueh
-P002;Herr;Dr.;Hans;Beispiel;1972-11-02;Testallee 99;20095;Hamburg;honorar
+id;anrede;titel;vorname;nachname;geburtsdatum;co;strasse;plz;ort;tarif
+P001;Frau;;Mara;Mustermann;1980-05-14;;Beispielweg 3;10115;Berlin;gebueh
+P002;Herr;Dr.;Hans;Beispiel;1972-11-02;;Testallee 99;20095;Hamburg;honorar

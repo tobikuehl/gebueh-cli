@@ -64,17 +64,22 @@ def naechste_rechnungsnummer(praefix: str) -> str:
     return f"{praefix}{max_nr + 1:04d}"
 
 
+def nicht_leer(text: str):
+    return True if len(text.strip()) > 0 else "Dieses Feld darf nicht leer sein."
+
+
 def patient_anlegen() -> dict:
     patienten = load_csv(PATIENTEN_FILE)
     next_id = f"P{len(patienten) + 1:03d}"
     anrede = questionary.select("Anrede:", choices=["Frau", "Herr", "Divers", ""]).ask()
     titel = questionary.text("Titel (optional, z. B. Dr.):").ask().strip()
-    vorname = questionary.text("Vorname:").ask().strip()
-    nachname = questionary.text("Nachname:").ask().strip()
-    geburtsdatum = questionary.text("Geburtsdatum (YYYY-MM-DD):").ask().strip()
-    strasse = questionary.text("Straße & Hausnummer:").ask().strip()
-    plz = questionary.text("PLZ:").ask().strip()
-    ort = questionary.text("Ort:").ask().strip()
+    vorname = questionary.text("Vorname:", validate=nicht_leer).ask().strip()
+    nachname = questionary.text("Nachname:", validate=nicht_leer).ask().strip()
+    geburtsdatum = questionary.text("Geburtsdatum (YYYY-MM-DD):", validate=nicht_leer).ask().strip()
+    co = questionary.text("Adresszusatz / c/o (optional):").ask().strip()
+    strasse = questionary.text("Straße & Hausnummer:", validate=nicht_leer).ask().strip()
+    plz = questionary.text("PLZ:", validate=nicht_leer).ask().strip()
+    ort = questionary.text("Ort:", validate=nicht_leer).ask().strip()
     tarif = questionary.select("Standard-Tarif:", choices=["gebueh", "honorar"]).ask()
 
     row = {
@@ -84,6 +89,7 @@ def patient_anlegen() -> dict:
         "vorname": vorname,
         "nachname": nachname,
         "geburtsdatum": geburtsdatum,
+        "co": co,
         "strasse": strasse,
         "plz": plz,
         "ort": ort,

@@ -49,6 +49,7 @@
   <div class="sender-line">{{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }}</div>
   {% if patient.anrede %}{{ patient.anrede }}<br>{% endif %}
   {% if patient.titel %}{{ patient.titel }} {% endif %}{{ patient.vorname }} {{ patient.nachname }}<br>
+  {% if patient.co %}{{ patient.co }}<br>{% endif %}
   {{ patient.strasse }}<br>
   {{ patient.plz }} {{ patient.ort }}
 </div>
