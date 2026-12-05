@@ -1,4 +1,3 @@
-import csv
 import subprocess
 from datetime import datetime, timedelta
 import questionary
@@ -283,49 +282,6 @@ def neue_rechnung():
     print(f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erstellt: {pdf_datei}")
 
 
-def rechnungen_anzeigen():
-    rechnungen = load_csv(RECHNUNGEN_FILE)
-    if not rechnungen:
-        print("Noch keine Rechnungen vorhanden.")
-        return
-    print(f"\n{'Nr.':<12} {'Datum':<12} {'Patient':<22} {'Tarif':<8} {'Summe':>9} {'Status':<10}")
-    print("-" * 78)
-    for r in rechnungen:
-        print(
-            f"{r['rechnungsnummer']:<12} {r['rechnungsdatum']:<12} {r['patient_name'][:21]:<22} "
-            f"{r['tarif']:<8} {float(r['gesamtbetrag']):>8.2f}€ {r['status']:<10}"
-        )
-    print()
-
-
-def status_aendern():
-    rechnungen = load_csv(RECHNUNGEN_FILE)
-    if not rechnungen:
-        print("Keine Rechnungen vorhanden.")
-        return
-    choices = [
-        f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} € [{r['status']}]"
-        for r in rechnungen
-    ]
-    wahl = questionary.select("Rechnung auswählen:", choices=choices).ask()
-    if not wahl:
-        return
-    nr = wahl.split(" | ")[0]
-    neuer_status = questionary.select("Neuer Status:", choices=["bezahlt", "offen", "storniert"]).ask()
-    if not neuer_status:
-        return
-
-    for r in rechnungen:
-        if r["rechnungsnummer"] == nr:
-            r["status"] = neuer_status
-
-    with open(RECHNUNGEN_FILE, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rechnungen[0].keys()), delimiter=";")
-        writer.writeheader()
-        writer.writerows(rechnungen)
-    print(f"✔ Status von {nr} auf '{neuer_status}' gesetzt.")
-
-
 def config_bearbeiten():
     cfg = load_config()
     sys_cfg = cfg.get("system", {})
@@ -411,3 +367,4 @@ def config_bearbeiten():
     with open(CONFIG_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print("✔ config.toml gespeichert.")
+

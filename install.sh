@@ -7,18 +7,19 @@ echo "=== GebüH-CLI Setup, Integritäts- & Backup-Check ==="
 
 REQUIRED_FILES=(
     "gebueh.sh"
-    ".core/rechnung.py"
-    ".core/storage.py"
-    ".core/gebueh.py"
     ".core/dialogs.py"
-    ".core/vorlage.html"
+    ".core/gebueh.py"
     ".core/gebueh_1985.json"
-    ".templates/gebueh-cli.desktop.example"
+    ".core/rechnung.py"
+    ".core/reports.py"
+    ".core/storage.py"
+    ".core/vorlage.html"
     ".templates/config.example.toml"
+    ".templates/gebueh-cli.desktop.example"
+    ".templates/gebueh_analog.example.json"
+    ".templates/gebueh_core.example.json"
     ".templates/patienten.example.csv"
     ".templates/rechnungen.example.csv"
-    ".templates/gebueh_core.example.json"
-    ".templates/gebueh_analog.example.json"
 )
 
 MISSING=0

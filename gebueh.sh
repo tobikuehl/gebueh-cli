@@ -36,6 +36,7 @@ if [[ "$DIALOG" == "kdialog" ]] && command -v kdialog >/dev/null 2>&1; then
     else
         ACTION=$(kdialog --title "GebüH-CLI" --menu "Weitere Aktionen:" \
             "liste" "Rechnungsverzeichnis anzeigen" \
+            "export" "Steuer-Export erstellen (CSV + ZIP)" \
             "patient" "Neuen Patienten anlegen" \
             "analog" "Neue Analogziffer / Beihilfesatz anlegen" \
             "core" "Kernkatalog bearbeiten (gebueh_core.json)" \
@@ -48,6 +49,7 @@ elif [[ "$DIALOG" == "zenity" ]] && command -v zenity >/dev/null 2>&1; then
         "neu" "Neue Rechnung erstellen" \
         "status" "Rechnungsstatus ändern (bezahlt/offen)" \
         "liste" "Rechnungsverzeichnis anzeigen" \
+        "export" "Steuer-Export erstellen (CSV + ZIP)" \
         "patient" "Neuen Patienten anlegen" \
         "analog" "Neue Analogziffer / Beihilfesatz anlegen" \
         "core" "Kernkatalog bearbeiten (gebueh_core.json)" \

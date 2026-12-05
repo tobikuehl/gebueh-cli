@@ -116,3 +116,28 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
     if not silent_ok:
         print("✔ Alle Konfigurations-, JSON- und CSV-Dateien sind syntaktisch valide.")
     return True
+
+
+from datetime import datetime, timedelta
+
+
+def ueberfaellige_rechnungen() -> list[dict]:
+    cfg = load_config()
+    ziel_tage = int(cfg.get("bank", {}).get("zahlungsziel_tage", 14))
+    heute = datetime.now().date()
+    ueberfaellig = []
+
+    for r in load_csv(RECHNUNGEN_FILE):
+        if r.get("status") != "offen":
+            continue
+        try:
+            r_datum = datetime.strptime(r["rechnungsdatum"], "%Y-%m-%d").date()
+            faellig = r_datum + timedelta(days=ziel_tage)
+            if heute > faellig:
+                r_copy = dict(r)
+                r_copy["tage_ueberfaellig"] = (heute - faellig).days
+                r_copy["faellig_datum"] = faellig.strftime("%Y-%m-%d")
+                ueberfaellig.append(r_copy)
+        except ValueError:
+            continue
+    return ueberfaellig
