@@ -239,65 +239,99 @@ def neue_rechnung():
         analog_liste = load_json(ANALOG_FILE) if ANALOG_FILE.exists() else []
         analog_map = {a["code"]: a for a in analog_liste}
 
-        ziffern_choices = []
-        for code, info in katalog.items():
-            ziffern_choices.append(
-                questionary.Choice(
-                    title=f"{code:>5} | {info['beschreibung'][:55]:<55} ({info['max']:.2f} €)",
-                    value=("gebueh", code),
-                )
-            )
-        for a in analog_liste:
-            ziffern_choices.append(
-                questionary.Choice(
-                    title=f"{a['code']:>5} | [Analog {a['analog_zu']}] {a['beschreibung'][:42]:<42} ({a['betrag']:.2f} €)",
-                    value=("analog", a["code"]),
-                )
-            )
+        # Vorauswahl pro Tag merken, damit man bei Konflikten nur korrigieren muss
+        auswahl_pro_tag: dict[str, list[tuple[str, str]]] = {tag: [] for tag in tage}
 
-        for tag in tage:
-            gewaehlt = questionary.checkbox(
-                f"Leistungen am {tag} (Leertaste = wählen, Enter = weiter):",
-                choices=ziffern_choices,
-            ).ask()
-            if not gewaehlt:
-                continue
+        while True:
+            positionen = []
+            for tag in tage:
+                ziffern_choices = []
+                for code, info in katalog.items():
+                    exkl = info.get("ausschluss_gleicher_tag", [])
+                    exkl_txt = " [exkl: alle]" if info.get("ausschluss_alle_anderen") else (f" [exkl: {','.join(exkl)}]" if exkl else "")
+                    titel = f"{code:>5} | {info['beschreibung'][:48]:<48} ({info['max']:.2f} €){exkl_txt}"
+                    ziffern_choices.append(
+                        questionary.Choice(
+                            title=titel,
+                            value=("gebueh", code),
+                            checked=(("gebueh", code) in auswahl_pro_tag[tag]),
+                        )
+                    )
+                for a in analog_liste:
+                    basis_info = katalog.get(a["analog_zu"], {})
+                    exkl = basis_info.get("ausschluss_gleicher_tag", [])
+                    exkl_txt = f" [exkl: {','.join(exkl)}]" if exkl else ""
+                    titel = f"{a['code']:>5} | [Analog {a['analog_zu']}] {a['beschreibung'][:35]:<35} ({a['betrag']:.2f} €){exkl_txt}"
+                    ziffern_choices.append(
+                        questionary.Choice(
+                            title=titel,
+                            value=("analog", a["code"]),
+                            checked=(("analog", a["code"]) in auswahl_pro_tag[tag]),
+                        )
+                    )
 
-            for typ, code in gewaehlt:
-                if typ == "gebueh":
-                    info = katalog[code]
-                    positionen.append({
-                        "tag": tag,
-                        "code": code,
-                        "basis_code": code,
-                        "beschreibung": info["beschreibung"],
-                        "betrag": float(info["max"]),
-                        "begruendung": "",
-                    })
-                else:
-                    a = analog_map[code]
-                    anzeige_code = f"{code} (analog {a['analog_zu']})" if a.get("ist_analog", True) else a["analog_zu"]
-                    positionen.append({
-                        "tag": tag,
-                        "code": anzeige_code,
-                        "basis_code": a["analog_zu"],
-                        "beschreibung": a["beschreibung"],
-                        "betrag": float(a["betrag"]),
-                        "begruendung": a.get("begruendung", ""),
-                    })
+                gewaehlt = questionary.checkbox(
+                    f"Leistungen am {tag} (Leertaste = wählen, Enter = weiter):",
+                    choices=ziffern_choices,
+                ).ask()
+                if gewaehlt is None:
+                    return
+                auswahl_pro_tag[tag] = gewaehlt
 
-    if not positionen:
-        print("✖ Keine Positionen ausgewählt. Abbruch.")
-        return
+                for typ, code in gewaehlt:
+                    if typ == "gebueh":
+                        info = katalog[code]
+                        positionen.append({
+                            "tag": tag,
+                            "code": code,
+                            "basis_code": code,
+                            "beschreibung": info["beschreibung"],
+                            "betrag": float(info["max"]),
+                            "begruendung": "",
+                        })
+                    else:
+                        a = analog_map[code]
+                        anzeige_code = f"{code} (analog {a['analog_zu']})" if a.get("ist_analog", True) else a["analog_zu"]
+                        positionen.append({
+                            "tag": tag,
+                            "code": anzeige_code,
+                            "basis_code": a["analog_zu"],
+                            "beschreibung": a["beschreibung"],
+                            "betrag": float(a["betrag"]),
+                            "begruendung": a.get("begruendung", ""),
+                        })
 
-    if tarif == "gebueh":
-        warnungen = plausibilitaetspruefung(patient["id"], positionen, katalog, tarif)
-        if warnungen:
+            if not positionen:
+                print("✖ Keine Positionen ausgewählt. Abbruch.")
+                return
+
+            warnungen = plausibilitaetspruefung(patient["id"], positionen, katalog, tarif)
+            if not warnungen:
+                break
+
             print("\n⚠ PLAUSIBILITÄTS-HINWEISE (GebüH):")
             for w in warnungen:
                 print(f"  - {w}")
-            if not questionary.confirm("Trotzdem fortfahren und Rechnung erstellen?", default=False).ask():
+
+            entscheidung = questionary.select(
+                "Wie möchtest du fortfahren?",
+                choices=[
+                    "Auswahl korrigieren",
+                    "Trotzdem fortfahren und Rechnung erstellen",
+                    "Abbrechen",
+                ],
+            ).ask()
+
+            if entscheidung == "Auswahl korrigieren":
+                continue
+            elif entscheidung == "Trotzdem fortfahren und Rechnung erstellen":
+                break
+            else:
                 return
+
+    if not positionen:
+        print("✖ Keine Positionen vorhanden. Abbruch.")
+        return
 
     rechnungsnummer = naechste_rechnungsnummer(bank.get("rechnungs_praefix", "2026-"))
     gesamtbetrag = sum(p["betrag"] for p in positionen)
