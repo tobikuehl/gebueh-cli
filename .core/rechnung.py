@@ -6,6 +6,7 @@ import tomllib
 from datetime import datetime, timedelta
 from pathlib import Path
 import questionary
+import subprocess
 from jinja2 import Environment, FileSystemLoader
 from weasyprint import HTML
 
@@ -410,7 +411,6 @@ def neue_rechnung():
         analog_begruendungen=analog_begruendungen,
     )
     HTML(string=html_out, base_url=str(BASE_DIR)).write_pdf(BASE_DIR / pdf_datei)
-    import subprocess
     subprocess.Popen(["xdg-open", str(BASE_DIR / pdf_datei)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     row = {
@@ -445,9 +445,194 @@ def rechnungen_anzeigen():
     print()
 
 
+def dateien_pruefen(silent_ok: bool = False) -> bool:
+    fehler = []
+
+    # 1. config.toml prüfen
+    try:
+        cfg = load_config()
+        for sec in ("system", "praxis", "bank", "tarif_hinweise"):
+            if sec not in cfg:
+                fehler.append(f"config.toml: Sektion [{sec}] fehlt.")
+    except Exception as e:
+        fehler.append(f"config.toml Syntaxfehler: {e}")
+
+    # 2. data/gebueh_core.json prüfen
+    try:
+        core = load_json(CORE_FILE)
+        if "ziffern" not in core or not isinstance(core["ziffern"], dict):
+            fehler.append("data/gebueh_core.json: Objekt 'ziffern' fehlt.")
+        else:
+            for code, info in core["ziffern"].items():
+                if "beschreibung" not in info or "max" not in info:
+                    fehler.append(f"data/gebueh_core.json: Ziffer '{code}' fehlen 'beschreibung' oder 'max'.")
+    except Exception as e:
+        fehler.append(f"data/gebueh_core.json Syntaxfehler: {e}")
+
+    # 3. data/gebueh_analog.json prüfen
+    try:
+        analog = load_json(ANALOG_FILE)
+        if not isinstance(analog, list):
+            fehler.append("data/gebueh_analog.json: Muss eine JSON-Liste [...] sein.")
+        else:
+            for idx, item in enumerate(analog):
+                for key in ("code", "analog_zu", "beschreibung", "betrag"):
+                    if key not in item:
+                        fehler.append(f"data/gebueh_analog.json: Eintrag #{idx + 1} fehlt Feld '{key}'.")
+    except Exception as e:
+        fehler.append(f"data/gebueh_analog.json Syntaxfehler: {e}")
+
+    # 4. CSV-Dateien prüfen
+    csv_checks = [
+        (PATIENTEN_FILE, {"id", "vorname", "nachname", "strasse", "plz", "ort", "tarif"}),
+        (RECHNUNGEN_FILE, {"rechnungsnummer", "rechnungsdatum", "patient_id", "gesamtbetrag", "status"}),
+    ]
+    for path, req_cols in csv_checks:
+        try:
+            with open(path, "r", encoding="utf-8", newline="") as f:
+                reader = csv.DictReader(f, delimiter=";")
+                headers = set(reader.fieldnames or [])
+                fehlend = req_cols - headers
+                if fehlend:
+                    fehler.append(f"{path.name}: Fehlende Spalten {sorted(fehlend)} (Trennzeichen ';' beachten!).")
+        except Exception as e:
+            fehler.append(f"{path.name} Lesefehler: {e}")
+
+    if fehler:
+        print("\n✖ SYNTAX- / STRUKTURFEHLER GEFUNDEN:")
+        for msg in fehler:
+            print(f"  - {msg}")
+        return False
+
+    if not silent_ok:
+        print("✔ Alle Konfigurations-, JSON- und CSV-Dateien sind syntaktisch valide.")
+    return True
+
+
+def core_katalog_editor():
+    full_data = load_json(FULL_FILE)
+    full_ziffern = full_data["ziffern"]
+    core_data = load_json(CORE_FILE) if CORE_FILE.exists() else {
+        "meta": {"titel": "GebüH 1985 – Kernkatalog", "waehrung": "EUR", "version": "1985-core"},
+        "ziffern": {},
+    }
+    aktuelle_codes = set(core_data.get("ziffern", {}).keys())
+
+    choices = [
+        questionary.Choice(
+            title=f"{z:>5} | {info['beschreibung'][:55]:<55} ({info['max']:.2f} €)",
+            value=z,
+            checked=(z in aktuelle_codes),
+        )
+        for z, info in full_ziffern.items()
+    ]
+
+    gewaehlt = questionary.checkbox(
+        "Aktive Ziffern für gebueh_core.json wählen (Leertaste = umschalten, Enter = speichern):",
+        choices=choices,
+    ).ask()
+    if gewaehlt is None:
+        return
+
+    neue_ziffern = {}
+    for z in gewaehlt:
+        # Bestehende individuelle Anpassungen (z. B. geänderter max-Satz) beibehalten
+        if z in core_data["ziffern"]:
+            neue_ziffern[z] = core_data["ziffern"][z]
+        else:
+            neue_ziffern[z] = full_ziffern[z]
+
+    core_data["ziffern"] = neue_ziffern
+    save_json(CORE_FILE, core_data)
+    print(f"✔ {len(neue_ziffern)} Ziffern in {CORE_FILE.name} gespeichert.")
+
+
+def config_bearbeiten():
+    cfg = load_config()
+    sys_cfg = cfg.get("system", {})
+    praxis = cfg.get("praxis", {})
+    bank = cfg.get("bank", {})
+    hinweise = cfg.get("tarif_hinweise", {})
+
+    print("\n--- Praxisdaten & Konfiguration bearbeiten (Enter übernimmt bestehenden Wert) ---")
+    praxis["name"] = questionary.text("Praxisname:", default=praxis.get("name", "")).ask().strip()
+    praxis["titel"] = questionary.text("Titel (optional):", default=praxis.get("titel", "")).ask().strip()
+    praxis["inhaber"] = questionary.text("Inhaber/in:", default=praxis.get("inhaber", "")).ask().strip()
+    praxis["berufsbezeichnung"] = questionary.text("Berufsbezeichnung:", default=praxis.get("berufsbezeichnung", "")).ask().strip()
+    praxis["co"] = questionary.text("c/o Zusatz (optional):", default=praxis.get("co", "")).ask().strip()
+    praxis["strasse"] = questionary.text("Straße & Hausnummer:", default=praxis.get("strasse", "")).ask().strip()
+    praxis["plz_ort"] = questionary.text("PLZ & Ort:", default=praxis.get("plz_ort", "")).ask().strip()
+    praxis["telefon"] = questionary.text("Telefon:", default=praxis.get("telefon", "")).ask().strip()
+    praxis["email"] = questionary.text("E-Mail:", default=praxis.get("email", "")).ask().strip()
+    praxis["web"] = questionary.text("Website:", default=praxis.get("web", "")).ask().strip()
+    praxis["steuernummer"] = questionary.text("Steuernummer:", default=praxis.get("steuernummer", "")).ask().strip()
+    praxis["sitzungshonorar"] = float(
+        questionary.text("Standard-Sitzungshonorar (EUR):", default=f"{float(praxis.get('sitzungshonorar', 125.0)):.2f}").ask().replace(",", ".")
+    )
+    praxis["honorar_leistung"] = questionary.text("Standard-Leistungstext (Honorar):", default=praxis.get("honorar_leistung", "Osteopathische Behandlung")).ask().strip()
+
+    verbaende_str = questionary.text(
+        "Verbände (kommagetrennt, optional):",
+        default=", ".join(praxis.get("verbaende", [])),
+    ).ask().strip()
+    verbaende_list = [v.strip() for v in verbaende_str.split(",") if v.strip()]
+    praxis["qualifikation_hinweis"] = questionary.text(
+        "Qualifikations-/Gleichwertigkeitshinweis (optional):",
+        default=praxis.get("qualifikation_hinweis", ""),
+    ).ask().strip()
+
+    bank["bank_name"] = questionary.text("Bankname:", default=bank.get("bank_name", "")).ask().strip()
+    bank["iban"] = questionary.text("IBAN:", default=bank.get("iban", "")).ask().strip()
+    bank["bic"] = questionary.text("BIC:", default=bank.get("bic", "")).ask().strip()
+    bank["zahlungsziel_tage"] = int(questionary.text("Zahlungsziel (Tage):", default=str(bank.get("zahlungsziel_tage", 14))).ask())
+    bank["rechnungs_praefix"] = questionary.text("Rechnungspräfix (leer = aktuelles Jahr):", default=bank.get("rechnungs_praefix", "")).ask().strip()
+
+    def esc(val: str) -> str:
+        return val.replace("\\", "\\\\").replace('"', '\\"')
+
+    verbaende_toml = "[" + ", ".join(f'"{esc(v)}"' for v in verbaende_list) + "]"
+
+    toml_text = f"""[system]
+dialog = "{esc(sys_cfg.get('dialog', 'tui'))}"
+katalog = "{esc(sys_cfg.get('katalog', 'gebueh_core.json'))}"
+
+[praxis]
+name = "{esc(praxis['name'])}"
+titel = "{esc(praxis['titel'])}"
+inhaber = "{esc(praxis['inhaber'])}"
+berufsbezeichnung = "{esc(praxis['berufsbezeichnung'])}"
+co = "{esc(praxis['co'])}"
+strasse = "{esc(praxis['strasse'])}"
+plz_ort = "{esc(praxis['plz_ort'])}"
+telefon = "{esc(praxis['telefon'])}"
+email = "{esc(praxis['email'])}"
+web = "{esc(praxis['web'])}"
+steuernummer = "{esc(praxis['steuernummer'])}"
+umsatzsteuer_hinweis = "{esc(praxis.get('umsatzsteuer_hinweis', 'Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung.'))}"
+sitzungshonorar = {praxis['sitzungshonorar']:.2f}
+honorar_leistung = "{esc(praxis['honorar_leistung'])}"
+verbaende = {verbaende_toml}
+qualifikation_hinweis = "{esc(praxis['qualifikation_hinweis'])}"
+
+[bank]
+bank_name = "{esc(bank['bank_name'])}"
+iban = "{esc(bank['iban'])}"
+bic = "{esc(bank['bic'])}"
+zahlungsziel_tage = {bank['zahlungsziel_tage']}
+rechnungs_praefix = "{esc(bank['rechnungs_praefix'])}"
+
+[tarif_hinweise]
+gebueh = "{esc(hinweise.get('gebueh', ''))}"
+honorar = "{esc(hinweise.get('honorar', ''))}"
+"""
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        f.write(toml_text)
+    print("✔ config.toml gespeichert.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="GebüH-CLI Rechnungsstellung")
-    parser.add_argument("--action", choices=["neu", "status", "analog", "liste", "patient"])
+    parser.add_argument("--action", choices=["neu", "status", "analog", "liste", "patient", "core", "config", "check"])
     args = parser.parse_args()
 
     action_map = {
@@ -456,6 +641,9 @@ def main():
         "analog": analogziffer_anlegen,
         "liste": rechnungen_anzeigen,
         "patient": patient_anlegen,
+        "core": core_katalog_editor,
+        "config": config_bearbeiten,
+        "check": dateien_pruefen,
     }
     if args.action:
         action_map[args.action]()
@@ -467,9 +655,12 @@ def main():
             choices=[
                 questionary.Choice("Neue Rechnung erstellen", value="neu"),
                 questionary.Choice("Rechnungsstatus ändern (bezahlt/offen)", value="status"),
-                questionary.Choice("Neue Analogziffer anlegen", value="analog"),
-                questionary.Choice("Neuen Patienten anlegen", value="patient"),
                 questionary.Choice("Rechnungsverzeichnis anzeigen", value="liste"),
+                questionary.Choice("Neuen Patienten anlegen", value="patient"),
+                questionary.Choice("Neue Analogziffer / Beihilfesatz anlegen", value="analog"),
+                questionary.Choice("Kernkatalog bearbeiten (gebueh_core.json)", value="core"),
+                questionary.Choice("Praxisdaten bearbeiten (config.toml)", value="config"),
+                questionary.Choice("Syntax aller Dateien prüfen", value="check"),
                 questionary.Choice("Beenden", value="exit"),
             ],
         ).ask()

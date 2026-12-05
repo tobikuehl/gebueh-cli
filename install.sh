@@ -100,11 +100,20 @@ if [ "$NEU_INITIALISIERT" -eq 1 ]; then
     [ "$DIALOG" = "tui" ] && TERM_FLAG="true"
     sed -i "s/^Terminal=.*/Terminal=$TERM_FLAG/" gebueh-cli.desktop
 
+    read -r -p "Möchtest du deine Praxisdaten (config.toml) jetzt im Dialog eingeben? [J/n] " CFG_REPLY
+    if [[ ! "${CFG_REPLY:-j}" =~ ^[nN]$ ]]; then
+      .venv/bin/python .core/rechnung.py --action config
+    fi
+
     echo "✔ Dialog-System '$DIALOG' (Terminal=$TERM_FLAG) gespeichert."
     echo ""
     echo "Erst-Setup abgeschlossen! Passe jetzt 'config.toml' und die Dateien in 'data/' an."
     exit 0
 fi
+
+# Syntax aller lokalen Konfigurations-, JSON- und CSV-Dateien prüfen
+.venv/bin/python .core/rechnung.py --action check
+echo "✔ Syntax aller Dateien geprüft und für gut befunden."
 
 echo ""
 read -r -p "Soll ein Backup deiner lokalen Praxisdaten (../gebueh-cli_backup_*.zip) erstellt werden? [j/N] " REPLY

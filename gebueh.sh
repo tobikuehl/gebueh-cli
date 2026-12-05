@@ -36,17 +36,23 @@ if [[ "$DIALOG" == "kdialog" ]] && command -v kdialog >/dev/null 2>&1; then
     else
         ACTION=$(kdialog --title "GebüH-CLI" --menu "Weitere Aktionen:" \
             "liste" "Rechnungsverzeichnis anzeigen" \
+            "patient" "Neuen Patienten anlegen" \
             "analog" "Neue Analogziffer / Beihilfesatz anlegen" \
-            "patient" "Neuen Patienten anlegen") || exit 0
+            "core" "Kernkatalog bearbeiten (gebueh_core.json)" \
+            "config" "Praxisdaten bearbeiten (config.toml)" \
+            "check" "Syntax aller Dateien prüfen") || exit 0
     fi
 elif [[ "$DIALOG" == "zenity" ]] && command -v zenity >/dev/null 2>&1; then
     ACTION=$(zenity --list --title="GebüH-CLI" --text="Aktion wählen:" \
         --column="Aktion" --column="Beschreibung" \
         "neu" "Neue Rechnung erstellen" \
         "status" "Rechnungsstatus ändern (bezahlt/offen)" \
-        "analog" "Neue Analogziffer anlegen" \
         "liste" "Rechnungsverzeichnis anzeigen" \
-        "patient" "Neuen Patienten anlegen") || exit 0
+        "patient" "Neuen Patienten anlegen" \
+        "analog" "Neue Analogziffer / Beihilfesatz anlegen" \
+        "core" "Kernkatalog bearbeiten (gebueh_core.json)" \
+        "config" "Praxisdaten bearbeiten (config.toml)" \
+        "check" "Syntax aller Dateien prüfen") || exit 0
 fi
 
 if [ -t 0 ]; then
