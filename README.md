@@ -59,13 +59,13 @@ Anschließend **`config.toml`** öffnen und Praxisdaten, Steuernummer, Bankverbi
 ## Individualisierung: Beihilfe-Sätze & eigene Analogziffern
 Da Beihilfestellen (Bund und Länder) sowie einzelne Versicherungen teilweise unterhalb der GebüH-Höchstsätze (`max`) deckeln, gibt es zwei Wege zur Anpassung (beide bleiben über `.gitignore` lokal):
 
-1. **Praxisweiter Standard (`gebueh_core.json`):** Passe den Wert `"max"` der gewünschten Ziffern in deiner lokalen `data/gebueh_core.json` direkt auf deinen bevorzugten Satz an. `core/gebueh_1985.json` sollte dabei als unveränderte historische Referenz erhalten bleiben.
+1. **Praxisweiter Standard (`gebueh_core.json`):** Passe den Wert `"max"` der gewünschten Ziffern in deiner lokalen `data/gebueh_core.json` direkt auf deinen bevorzugten Satz an. `.core/gebueh_1985.json` sollte dabei als unveränderte historische Referenz erhalten bleiben.
 2. **Parallele Sätze für PKV & Beihilfe (`gebueh_analog.json`):** Lege in `data/gebueh_analog.json` eigene Varianten an. Setzt du `"ist_analog": false` und `"begruendung": ""`, wird die Position auf dem PDF als reguläre GebüH-Ziffer (z. B. `34.1`) ohne Analog-Fußnote gedruckt, nutzt aber deinen hinterlegten Betrag und durchläuft sauber die GebüH-Plausibilitätsprüfung.
 
 ---
 
 ## Datenschutz & Repository-Struktur
-Alle sensiblen Praxis-, Patienten- und Rechnungsdaten liegen gesammelt in `config.toml` sowie im Ordner `data/` und sind über `.gitignore` vollständig vom Git-Tracking ausgeschlossen. Im Repository liegen ausschließlich anonymisierte Vorlagen unter `templates/`:
+Alle sensiblen Praxis-, Patienten- und Rechnungsdaten liegen gesammelt in `config.toml` sowie im Ordner `data/` und sind über `.gitignore` vollständig vom Git-Tracking ausgeschlossen. Im Repository liegen ausschließlich anonymisierte Vorlagen unter `.templates/`:
 
 ```text
 gebueh-cli/
@@ -73,7 +73,7 @@ gebueh-cli/
 ├── gebueh.sh                        # Starter-Skript (kdialog / zenity / TUI)
 ├── gebueh-cli.desktop               # Desktop-Starter (aus .templates/ erzeugt, git-ignored)
 ├── config.toml                      # Praxis-Konfiguration (git-ignored)
-├── README.md                        # Dokumentation
+├── README.md
 ├── data/                            # Alle lokalen Praxis-CSVs & Kataloge (git-ignored)
 │   ├── patienten.csv
 │   ├── rechnungen.csv
@@ -100,7 +100,7 @@ gebueh-cli/
 ---
 
 ## Wartung & Backup
-Ein erneuter Aufruf von `./install.sh` in einem bereits eingerichteten Verzeichnis prüft alle Pflichtdateien sowie die SHA256-Prüfsumme von `core/gebueh_1985.json` (`core/gebueh_1985.sha256`) und bietet an, alle lokalen Daten (`config.toml`, CSV-Dateien, Katalog-Anpassungen und `data/archiv/*.pdf`) als ZIP-Archiv im übergeordneten Verzeichnis (`../gebueh-cli_backup_YYYY-MM-DD_HHMM.zip`) zu sichern.
+Ein erneuter Aufruf von `./install.sh` in einem bereits eingerichteten Verzeichnis prüft alle Pflichtdateien sowie die SHA256-Prüfsumme von `.core/gebueh_1985.json` (`.core/gebueh_1985.sha256`) und bietet an, alle lokalen Daten (`config.toml`, CSV-Dateien, Katalog-Anpassungen und `archiv/*.pdf`) als ZIP-Archiv im übergeordneten Verzeichnis (`../gebueh-cli_backup_YYYY-MM-DD_HHMM.zip`) zu sichern.
 
 ---
 
