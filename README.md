@@ -71,26 +71,27 @@ Alle sensiblen Praxis-, Patienten- und Rechnungsdaten liegen gesammelt in `confi
 gebueh-cli/
 ├── install.sh                       # Setup, Integritäts- & Backup-Check
 ├── gebueh.sh                        # Starter-Skript (kdialog / zenity / TUI)
-├── gebueh-cli.desktop.example       # Vorlage -> lokal: gebueh-cli.desktop (git-ignored)
+├── gebueh-cli.desktop               # Desktop-Starter (aus .templates/ erzeugt, git-ignored)
+├── config.toml                      # Praxis-Konfiguration (git-ignored)
 ├── README.md                        # Dokumentation
-├── config.toml                      # Wird aus templates/ erzeugt (git-ignored)
-├── data/                            # Alle lokalen Praxisdaten & PDFs (git-ignored)
-│   ├── patienten.csv                # Patientenstamm
-│   ├── rechnungen.csv               # Rechnungsverzeichnis
-│   ├── gebueh_core.json             # Aktiver Praxis-Kernkatalog
-│   ├── gebueh_analog.json           # Eigene Analogziffern & Beihilfe-Sätze
-│   └── archiv/                      # Generierte Rechnungs-PDFs
-├── templates/                       # Anonymisierte Vorlagen fürs Git-Repo
-│   ├── config.example.toml
-│   ├── patienten.example.csv
-│   ├── rechnungen.example.csv
-│   ├── gebueh_core.example.json
-│   └── gebueh_analog.example.json
-└── core/                            # Programmlogik & unveränderliche GebüH-Referenz
-    ├── rechnung.py                  # Hauptprogramm (Logik, Plausi-Check, PDF-Export)
-    ├── vorlage.html                 # DIN-5008-nahes HTML/CSS-Rechnungstemplate
-    ├── gebueh_1985.json             # Vollständiges GebüH 1985 inkl. Ausschlussregeln
-    └── gebueh_1985.sha256           # SHA256-Prüfsumme von gebueh_1985.json
+├── data/                            # Alle lokalen Praxis-CSVs & Kataloge (git-ignored)
+│   ├── patienten.csv
+│   ├── rechnungen.csv
+│   ├── gebueh_core.json
+│   └── gebueh_analog.json
+├── archiv/                          # Generierte Rechnungs-PDFs (git-ignored)
+├── .core/                           # Programmlogik & GebüH-1985-Referenz
+│   ├── rechnung.py
+│   ├── vorlage.html
+│   ├── gebueh_1985.json
+│   └── gebueh_1985.sha256
+└── .templates/                      # Anonymisierte Vorlagen fürs Git-Repo
+    ├── gebueh-cli.desktop.example
+    ├── config.example.toml
+    ├── patienten.example.csv
+    ├── rechnungen.example.csv
+    ├── gebueh_core.example.json
+    └── gebueh_analog.example.json
 ```
 
 ---

@@ -22,7 +22,7 @@ bank_name = "Musterbank"
 iban = "DE89370400440532013000"
 bic = "COBADEFFXXX"
 zahlungsziel_tage = 14
-rechnungs_praefix = "2026-"
+rechnungs_praefix = ""
 
 [tarif_hinweise]
 gebueh = "Die Abrechnung erfolgt auf Grundlage des Gebührenverzeichnisses für Heilpraktiker (GebüH 1985). Eine vollständige Erstattung durch private Krankenversicherungen, Zusatzversicherungen, Beihilfestellen oder gesetzliche Krankenkassen (Satzungsleistungen) kann nicht garantiert werden."

@@ -9,7 +9,7 @@ if [ ! -d "$REPO_DIR/.venv" ] || [ ! -f "$REPO_DIR/config.toml" ]; then
 fi
 
 PYTHON="$REPO_DIR/.venv/bin/python"
-SCRIPT="$REPO_DIR/core/rechnung.py"
+SCRIPT="$REPO_DIR/.core/rechnung.py"
 DIALOG=$(grep -E '^dialog\s*=' "$REPO_DIR/config.toml" | head -n1 | cut -d'"' -f2)
 
 if [[ "${1:-}" == "--tui" ]] || [[ "$DIALOG" == "tui" ]]; then
@@ -20,6 +20,7 @@ ACTION=""
 if [[ "$DIALOG" == "kdialog" ]] && command -v kdialog >/dev/null 2>&1; then
     ACTION=$(kdialog --title "GebüH-CLI" --menu "Aktion wählen:" \
         "neu" "Neue Rechnung erstellen" \
+        "status" "Rechnungsstatus ändern (bezahlt/offen)" \
         "analog" "Neue Analogziffer anlegen" \
         "liste" "Rechnungsverzeichnis anzeigen" \
         "patient" "Neuen Patienten anlegen") || exit 0
@@ -27,6 +28,7 @@ elif [[ "$DIALOG" == "zenity" ]] && command -v zenity >/dev/null 2>&1; then
     ACTION=$(zenity --list --title="GebüH-CLI" --text="Aktion wählen:" \
         --column="Aktion" --column="Beschreibung" \
         "neu" "Neue Rechnung erstellen" \
+        "status" "Rechnungsstatus ändern (bezahlt/offen)" \
         "analog" "Neue Analogziffer anlegen" \
         "liste" "Rechnungsverzeichnis anzeigen" \
         "patient" "Neuen Patienten anlegen") || exit 0
@@ -38,7 +40,6 @@ else
     if command -v konsole >/dev/null 2>&1; then
         exec konsole --workdir "$REPO_DIR" -e bash -c "\"$PYTHON\" \"$SCRIPT\" ${ACTION:+--action \"$ACTION\"}; echo ''; read -r -p 'Enter drücken zum Schließen...'"
     fi
-
     for TERM_BIN in gnome-terminal xfce4-terminal alacritty kitty xterm; do
         if command -v "$TERM_BIN" >/dev/null 2>&1; then
             exec "$TERM_BIN" -e "$PYTHON" "$SCRIPT" ${ACTION:+--action "$ACTION"}

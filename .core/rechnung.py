@@ -333,7 +333,8 @@ def neue_rechnung():
         print("✖ Keine Positionen vorhanden. Abbruch.")
         return
 
-    rechnungsnummer = naechste_rechnungsnummer(bank.get("rechnungs_praefix", "2026-"))
+    praefix = bank.get("rechnungs_praefix") or f"{datetime.now().year}-"
+    rechnungsnummer = naechste_rechnungsnummer(praefix)
     gesamtbetrag = sum(p["betrag"] for p in positionen)
     pdf_datei = f"data/archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
     analog_begruendungen = list(dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"]))
@@ -359,6 +360,8 @@ def neue_rechnung():
         analog_begruendungen=analog_begruendungen,
     )
     HTML(string=html_out, base_url=str(BASE_DIR)).write_pdf(BASE_DIR / pdf_datei)
+    import subprocess
+    subprocess.Popen(["xdg-open", str(BASE_DIR / pdf_datei)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     row = {
         "rechnungsnummer": rechnungsnummer,
@@ -422,6 +425,32 @@ def main():
             break
         action_map[wahl]()
 
+def status_aendern():
+    rechnungen = load_csv(RECHNUNGEN_FILE)
+    if not rechnungen:
+        print("Keine Rechnungen vorhanden.")
+        return
+    choices = [
+        f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} € [{r['status']}]"
+        for r in rechnungen
+    ]
+    wahl = questionary.select("Rechnung auswählen:", choices=choices).ask()
+    if not wahl:
+        return
+    nr = wahl.split(" | ")[0]
+    neuer_status = questionary.select("Neuer Status:", choices=["bezahlt", "offen", "storniert"]).ask()
+    if not neuer_status:
+        return
+
+    for r in rechnungen:
+        if r["rechnungsnummer"] == nr:
+            r["status"] = neuer_status
+
+    with open(RECHNUNGEN_FILE, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rechnungen[0].keys()), delimiter=";")
+        writer.writeheader()
+        writer.writerows(rechnungen)
+    print(f"✔ Status von {nr} auf '{neuer_status}' gesetzt.")
 
 if __name__ == "__main__":
     main()
