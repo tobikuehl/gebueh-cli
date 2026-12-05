@@ -195,7 +195,11 @@ def neue_rechnung():
     rechnungsdatum = questionary.text(
         "Rechnungsdatum (YYYY-MM-DD):", default=datetime.now().strftime("%Y-%m-%d")
     ).ask().strip()
-    diagnose = questionary.text("Diagnose / Befund:").ask().strip()
+    diagnose = questionary.text(
+        "Diagnose / Befund (Pflichtfeld):",
+        validate=lambda text: True if len(text.strip()) > 0 else "Bitte eine Diagnose oder einen Befund eingeben.",
+    ).ask().strip()
+
     tage_raw = questionary.text(
         "Behandlungstag(e) (kommagetrennt, YYYY-MM-DD):", default=rechnungsdatum
     ).ask()
