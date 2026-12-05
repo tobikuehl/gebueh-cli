@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+REPO_DIR="$(pwd)"
 
-if [ ! -d ".venv" ] || [ ! -f "config.toml" ]; then
+if [ ! -d "$REPO_DIR/.venv" ] || [ ! -f "$REPO_DIR/config.toml" ]; then
     echo "Bitte zuerst ./install.sh ausführen."
     exit 1
 fi
 
-PYTHON=".venv/bin/python"
-SCRIPT="core/rechnung.py"
-DIALOG=$(grep -E '^dialog\s*=' config.toml | head -n1 | cut -d'"' -f2)
+PYTHON="$REPO_DIR/.venv/bin/python"
+SCRIPT="$REPO_DIR/core/rechnung.py"
+DIALOG=$(grep -E '^dialog\s*=' "$REPO_DIR/config.toml" | head -n1 | cut -d'"' -f2)
 
 if [[ "${1:-}" == "--tui" ]] || [[ "$DIALOG" == "tui" ]]; then
     exec "$PYTHON" "$SCRIPT" "${@/--tui/}"
@@ -34,7 +35,11 @@ fi
 if [ -t 0 ]; then
     exec "$PYTHON" "$SCRIPT" ${ACTION:+--action "$ACTION"}
 else
-    for TERM_BIN in konsole gnome-terminal xfce4-terminal alacritty kitty xterm; do
+    if command -v konsole >/dev/null 2>&1; then
+        exec konsole --workdir "$REPO_DIR" -e bash -c "\"$PYTHON\" \"$SCRIPT\" ${ACTION:+--action \"$ACTION\"}; echo ''; read -r -p 'Enter drücken zum Schließen...'"
+    fi
+
+    for TERM_BIN in gnome-terminal xfce4-terminal alacritty kitty xterm; do
         if command -v "$TERM_BIN" >/dev/null 2>&1; then
             exec "$TERM_BIN" -e "$PYTHON" "$SCRIPT" ${ACTION:+--action "$ACTION"}
         fi
