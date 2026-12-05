@@ -18,12 +18,24 @@ fi
 
 ACTION=""
 if [[ "$DIALOG" == "kdialog" ]] && command -v kdialog >/dev/null 2>&1; then
-    ACTION=$(kdialog --title "GebüH-CLI" --menu "Aktion wählen:" \
-        "neu" "Neue Rechnung erstellen" \
-        "status" "Rechnungsstatus ändern (bezahlt/offen)" \
-        "analog" "Neue Analogziffer anlegen" \
-        "liste" "Rechnungsverzeichnis anzeigen" \
-        "patient" "Neuen Patienten anlegen") || exit 0
+    set +e
+    kdialog --title "GebüH-CLI" \
+        --yes-label "Neue Rechnung" \
+        --no-label "Status ändern" \
+        --cancel-label "Weitere / Beenden" \
+        --yesnocancel "Was möchtest du tun?"
+    RC=$?
+    set -e
+    if [ "$RC" -eq 0 ]; then
+        ACTION="neu"
+    elif [ "$RC" -eq 1 ]; then
+        ACTION="status"
+    else
+        ACTION=$(kdialog --title "GebüH-CLI" --menu "Weitere Aktionen:" \
+            "liste" "Rechnungsverzeichnis anzeigen" \
+            "analog" "Neue Analogziffer / Beihilfesatz anlegen" \
+            "patient" "Neuen Patienten anlegen") || exit 0
+    fi
 elif [[ "$DIALOG" == "zenity" ]] && command -v zenity >/dev/null 2>&1; then
     ACTION=$(zenity --list --title="GebüH-CLI" --text="Aktion wählen:" \
         --column="Aktion" --column="Beschreibung" \
