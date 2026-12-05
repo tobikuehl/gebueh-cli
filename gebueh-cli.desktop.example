@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GebüH-CLI
+Comment=Rechnungserstellung nach GebüH 1985 & Honorarvereinbarung
+Exec=__REPO_DIR__/gebueh.sh
+Icon=accessories-text-editor
+Terminal=false
+Categories=Office;Finance;

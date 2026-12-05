@@ -1,0 +1,112 @@
+# gebueh-cli
+Ein schlankes Kommandozeilen-Werkzeug für Heilpraktikerinnen und Heilpraktiker unter Linux zur Erstellung von **GebüH-Liquidationen** und **freien Honorarrechnungen** (PDF-Export in A4 via WeasyPrint + CSV-Rechnungsverzeichnis).
+
+Entwickelt nach dem Local-First-Prinzip ohne Cloud-Abhängigkeiten oder Datenbanken.
+
+---
+
+## Funktionen
++ **Zwei Abrechnungsmodi (`tarif`):**
+  - `gebueh`: Auswahl aus dem vollständigen **GebüH 1985** (`gebueh_1985.json`) oder einem fokussierten Praxis-Kernkatalog (`gebueh_core.json`) inklusive eigener **Analogziffern** (`gebueh_analog.json`). Setzt standardmäßig die GebüH-Höchstsätze (`max`) ein.
+  - `honorar`: Reine Sitzungspauschale ohne GebüH-Ziffern (mit konfigurierbarem Standardhonorar und Leistungsbeschreibung in `config.toml`).
++ **GebüH-Plausibilitätsprüfung:** Prüft tagesbezogene Ausschlussziffern (z. B. `1`/`2`/`3`/`4`, `19.1`/`19.2`, `34.1`/`34.2`), Einzelleistungsregeln (Ziffer `5`) sowie 6-Monats-Fallbegrenzungen anhand der bisherigen Rechnungen.
++ **Mehrtägige Sammelrechnungen:** Zuordnung einzelner Behandlungstage je Leistung bzw. Sitzung.
++ **Lückenloses Rechnungsverzeichnis:** Protokolliert alle Rechnungen in `rechnungen.csv` und zählt den Nummernkreis automatisch hoch. Bestehende Alt-Rechnungen können vorab einfach per CSV/Tabellenkalkulation eingetragen werden.
++ **Linux-Desktop- & Terminal-Integration:** Automatische Erkennung von `kdialog` (KDE) oder `zenity` (GTK) als Launcher sowie vollständige Bedienung im Terminal (TUI: `questionary`).
+
+---
+
+## Voraussetzungen (Linux)
++ **Python 3.11+** (nutzt `tomllib` aus der Standardbibliothek)
++ Systembibliotheken für **WeasyPrint** (Pango, Cairo, GDK-PixBuf):
+  - **openSUSE:** `sudo zypper install python3-pip pango cairo gdk-pixbuf`
+  - **Debian / Ubuntu:** `sudo apt install python3-venv libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0`
+  - **Arch Linux:** `sudo pacman -S python pango cairo gdk-pixbuf2`
++ Optional: `kdialog` oder `zenity` für den grafischen Menü-Launcher.
+
+---
+
+## Installation & Einrichtung
+```bash
+git clone https://github.com
+cd gebueh-cli
+./install.sh
+```
+
+Das Setup-Skript erledigt automatisch:
+1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint` und `jinja2`.
+2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
+3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
+
+Anschließend **`config.toml`** öffnen und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen.
+
+---
+
+## Nutzung
+```bash
+# Start (nutzt konfigurierten Launcher aus config.toml)
+./gebueh.sh
+
+# Direkter Start im Terminal-Modus
+./gebueh.sh --tui
+```
+
+### Bestehende Rechnungen übernehmen
+Öffne `rechnungen.csv` (Semikolon-getrennt) in einem Editor oder LibreOffice Calc und trage deine bisherigen Rechnungen mit den vergebenen Nummern ein. Das Skript ermittelt automatisch die höchste Nummer zum konfigurierten Präfix und zählt ab dort weiter.
+
+---
+
+## Individualisierung: Beihilfe-Sätze & eigene Analogziffern
+Da Beihilfestellen (Bund und Länder) sowie einzelne Versicherungen teilweise unterhalb der GebüH-Höchstsätze (`max`) deckeln, gibt es zwei Wege zur Anpassung (beide bleiben über `.gitignore` lokal):
+
+1. **Praxisweiter Standard (`gebueh_core.json`):** Passe den Wert `"max"` der gewünschten Ziffern in deiner lokalen `data/gebueh_core.json` direkt auf deinen bevorzugten Satz an. `core/gebueh_1985.json` sollte dabei als unveränderte historische Referenz erhalten bleiben.
+2. **Parallele Sätze für PKV & Beihilfe (`gebueh_analog.json`):** Lege in `data/gebueh_analog.json` eigene Varianten an. Setzt du `"ist_analog": false` und `"begruendung": ""`, wird die Position auf dem PDF als reguläre GebüH-Ziffer (z. B. `34.1`) ohne Analog-Fußnote gedruckt, nutzt aber deinen hinterlegten Betrag und durchläuft sauber die GebüH-Plausibilitätsprüfung.
+
+---
+
+## Datenschutz & Repository-Struktur
+Alle sensiblen Praxis-, Patienten- und Rechnungsdaten liegen gesammelt in `config.toml` sowie im Ordner `data/` und sind über `.gitignore` vollständig vom Git-Tracking ausgeschlossen. Im Repository liegen ausschließlich anonymisierte Vorlagen unter `templates/`:
+
+```text
+gebueh-cli/
+├── install.sh                       # Setup, Integritäts- & Backup-Check
+├── gebueh.sh                        # Starter-Skript (kdialog / zenity / TUI)
+├── gebueh-cli.desktop.example       # Vorlage -> lokal: gebueh-cli.desktop (git-ignored)
+├── README.md                        # Dokumentation
+├── config.toml                      # Wird aus templates/ erzeugt (git-ignored)
+├── data/                            # Alle lokalen Praxisdaten & PDFs (git-ignored)
+│   ├── patienten.csv                # Patientenstamm
+│   ├── rechnungen.csv               # Rechnungsverzeichnis
+│   ├── gebueh_core.json             # Aktiver Praxis-Kernkatalog
+│   ├── gebueh_analog.json           # Eigene Analogziffern & Beihilfe-Sätze
+│   └── archiv/                      # Generierte Rechnungs-PDFs
+├── templates/                       # Anonymisierte Vorlagen fürs Git-Repo
+│   ├── config.example.toml
+│   ├── patienten.example.csv
+│   ├── rechnungen.example.csv
+│   ├── gebueh_core.example.json
+│   └── gebueh_analog.example.json
+└── core/                            # Programmlogik & unveränderliche GebüH-Referenz
+    ├── rechnung.py                  # Hauptprogramm (Logik, Plausi-Check, PDF-Export)
+    ├── vorlage.html                 # DIN-5008-nahes HTML/CSS-Rechnungstemplate
+    ├── gebueh_1985.json             # Vollständiges GebüH 1985 inkl. Ausschlussregeln
+    └── gebueh_1985.sha256           # SHA256-Prüfsumme von gebueh_1985.json
+```
+
+---
+
+## Wartung & Backup
+Ein erneuter Aufruf von `./install.sh` in einem bereits eingerichteten Verzeichnis prüft alle Pflichtdateien sowie die SHA256-Prüfsumme von `core/gebueh_1985.json` (`core/gebueh_1985.sha256`) und bietet an, alle lokalen Daten (`config.toml`, CSV-Dateien, Katalog-Anpassungen und `data/archiv/*.pdf`) als ZIP-Archiv im übergeordneten Verzeichnis (`../gebueh-cli_backup_YYYY-MM-DD_HHMM.zip`) zu sichern.
+
+---
+
+## Rechtlicher Hinweis zur Abrechnung
++ **GebüH 1985:** Das Gebührenverzeichnis für Heilpraktiker ist keine verbindliche Gebührenordnung wie die GOÄ, sondern eine Orientierungshilfe. Im Modus `gebueh` verwendet dieses Tool die Höchstsätze (`max`) des GebüH 1985.
++ **Erstattung (PKV, Beihilfe, GKV):** Gesetzliche Krankenkassen (im Rahmen freiwilliger Satzungsleistungen), private Krankenversicherungen und Beihilfestellen (z. B. Anlage 2 BBhV beim Bund oder abweichende Landesbeihilfeverordnungen) erstatten häufig nur bis zu eigenen Höchstbeträgen oder den Mindestsätzen (`min`) des GebüH. Differenzbeträge verbleiben ggf. als Eigenanteil bei den Patientinnen und Patienten.
++ **Honorarvereinbarung:** Im Modus `honorar` erfolgt die Liquidation unabhängig vom GebüH auf Basis einer vorab geschlossenen Behandlungs- und Honorarvereinbarung (§ 630a BGB).
++ **Umsatzsteuer:** Heilbehandlungen durch Heilpraktiker sind gemäß **§ 4 Nr. 14 UStG** von der Umsatzsteuer befreit (gilt nicht für reine Präventions- oder Wellnessleistungen ohne medizinische Indikation).
+
+---
+
+## Lizenz
+AGPL License

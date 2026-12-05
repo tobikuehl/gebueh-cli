@@ -1,0 +1,973 @@
+{
+  "meta": {
+    "titel": "Gebührenverzeichnis für Heilpraktiker (GebüH 1985)",
+    "waehrung": "EUR",
+    "version": "1985"
+  },
+  "ziffern": {
+    "1": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Die erste eingehende Untersuchung einschließlich Beratung",
+      "min": 12.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["2", "3", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": 1,
+      "hinweis": "Nur einmal im Behandlungsfall (innerhalb von 6 Monaten) berechnungsfähig."
+    },
+    "2": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Durchführung des Heilplans, Untersuchung und Beratung",
+      "min": 5.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["1", "3", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht mehr als zweimal wöchentlich ohne besondere Begründung."
+    },
+    "3": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Eingehende Beratung, die das gewöhnliche Maß übersteigt (auch mit Untersuchung)",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": ["1", "2", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "4": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Eingehende Untersuchung, die das gewöhnliche Maß übersteigt",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "5", "19.1", "19.2"],
+      "max_pro_fall": 1,
+      "hinweis": "Nur einmal im Krankheitsfall (innerhalb von 6 Monaten)."
+    },
+    "5": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Kurze Beratung, auch fernmündlich",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_alle_anderen": true,
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben anderen Leistungen am selben Tag berechnungsfähig."
+    },
+    "6": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Besuch einschließlich Beratung und eingehender Untersuchung",
+      "min": 15.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "7"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "7": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Besuch eines weiteren Patienten in derselben häuslichen Gemeinschaft",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "8.1": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Zuschlag zu Besuch: dringend angefordert und unverzüglich ausgeführt",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Nur neben Ziffer 6 oder 7."
+    },
+    "8.2": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Zuschlag zu Besuch: zur Nachtzeit (20 bis 8 Uhr)",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Nur neben Ziffer 6 oder 7."
+    },
+    "8.3": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Zuschlag zu Besuch: an Sonn- und Feiertagen",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Nur neben Ziffer 6 oder 7."
+    },
+    "9.1": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Wegegeld bei Benutzung eines Kraftfahrzeugs (bis 2 km, je km)",
+      "min": 1.30,
+      "max": 2.10,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "9.2": {
+      "abschnitt": "2. Besuche und Wegegeld",
+      "beschreibung": "Wegegeld bei mehr als 2 km Entfernung (je Doppelkilometer)",
+      "min": 1.00,
+      "max": 1.60,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.1": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Kurze Bescheinigung oder kurzes Zeugnis",
+      "min": 4.50,
+      "max": 8.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.2": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Ausführlicher schriftlicher Krankheits- und Befundbericht",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.3": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Schriftliches Gutachten mit eingehender Begründung",
+      "min": 20.50,
+      "max": 41.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.4": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Briefliche Beratung (inkl. Porto)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.1": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Eingehende neurologische Untersuchung",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.2": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Augenspiegelung (Ophthalmoskopie)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.3": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Untersuchung des Augenhintergrundes mit Spezialinstrumenten",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.4": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Irisdiagnose (Iridologie)",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.5": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Prüfung der Sehschärfe, des Farbensinns oder des Gesichtsfeldes",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.6": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Ohrenspiegelung (Otoskopie) und Hörprüfung",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.7": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Kehlkopfspiegelung (Laryngoskopie) oder Nasenrachenspiegelung",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.8": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Spirometrie (Lungenfunktionsprüfung)",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.9": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Grundumsatzbestimmung",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "12.1": {
+      "abschnitt": "5. Urin- und Stuhluntersuchungen",
+      "beschreibung": "Urinuntersuchung (qualitativ mittels Teststreifen)",
+      "min": 3.00,
+      "max": 5.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "12.2": {
+      "abschnitt": "5. Urin- und Stuhluntersuchungen",
+      "beschreibung": "Urinuntersuchung (quantitativ, chemisch)",
+      "min": 4.50,
+      "max": 8.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "12.3": {
+      "abschnitt": "5. Urin- und Stuhluntersuchungen",
+      "beschreibung": "Mikroskopische Untersuchung des Harnsediments",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "12.4": {
+      "abschnitt": "5. Urin- und Stuhluntersuchungen",
+      "beschreibung": "Untersuchung des Stuhls auf okkultes Blut",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "12.5": {
+      "abschnitt": "5. Urin- und Stuhluntersuchungen",
+      "beschreibung": "Mikroskopische Stuhluntersuchung auf Verdauungsrückstände oder Parasiten",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.1": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Blutentnahme aus der Vene",
+      "min": 3.50,
+      "max": 6.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.2": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Kapillarblutentnahme",
+      "min": 2.50,
+      "max": 4.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.3": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Blutkörperchensenkungsgeschwindigkeit (BSG)",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.4": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Hämoglobinbestimmung (Hb)",
+      "min": 3.50,
+      "max": 6.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.5": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Zählung der roten oder weißen Blutkörperchen",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.6": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Differenzialblutbild (mikroskopisch)",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.7": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Blutzuckerbestimmung",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "13.8": {
+      "abschnitt": "6. Blutuntersuchungen",
+      "beschreibung": "Dunkelfeldmikroskopie des Blutes (Nativblutuntersuchung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "14.1": {
+      "abschnitt": "7. Spezielle Diagnostik (EKG, Oszillographie, Thermographie)",
+      "beschreibung": "Elektrokardiogramm (EKG) in Ruhe (Standardableitungen)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "14.2": {
+      "abschnitt": "7. Spezielle Diagnostik (EKG, Oszillographie, Thermographie)",
+      "beschreibung": "Belastungs-EKG",
+      "min": 20.50,
+      "max": 36.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "14.3": {
+      "abschnitt": "7. Spezielle Diagnostik (EKG, Oszillographie, Thermographie)",
+      "beschreibung": "Oszillographie oder Rheographie der Extremitäten",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "14.4": {
+      "abschnitt": "7. Spezielle Diagnostik (EKG, Oszillographie, Thermographie)",
+      "beschreibung": "Thermographie (Infrarot- oder Kontaktthermographie)",
+      "min": 15.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "15": {
+      "abschnitt": "8. Blutdruckmessung",
+      "beschreibung": "Blutdruckmessung nach Riva-Rocci (als alleinige Leistung)",
+      "min": 3.00,
+      "max": 5.50,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "6"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben Untersuchung/Beratung (Ziffern 1-4, 6) berechnungsfähig."
+    },
+    "16": {
+      "abschnitt": "9. Allergietestung",
+      "beschreibung": "Hauttestung auf Allergene (Prick-, Intrakutan- oder Epikutantest, je Testreihe)",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "17.1": {
+      "abschnitt": "10. Elektrodiagnostik",
+      "beschreibung": "Elektroakupunktur nach Voll (EAV) – Vollstatus",
+      "min": 26.00,
+      "max": 46.00,
+      "ausschluss_gleicher_tag": ["17.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "17.2": {
+      "abschnitt": "10. Elektrodiagnostik",
+      "beschreibung": "Elektroakupunktur nach Voll (EAV) – Teilstatus / Medikamententest",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": ["17.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "18": {
+      "abschnitt": "11. Bioresonanz / Vegatest",
+      "beschreibung": "Bioresonanzdiagnostik oder Vegetativer Reflextest",
+      "min": 15.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "19.1": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Psychotherapie (Dauer 50 bis 90 Minuten)",
+      "min": 26.00,
+      "max": 46.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.2 aus."
+    },
+    "19.2": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Psychotherapeutische Behandlung / Beratung (Dauer 20 bis 50 Minuten)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.1"],
+      "max_pro_fall": null,
+      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.1 aus."
+    },
+    "19.3": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Gruppenpsychotherapie (je Teilnehmer und Sitzung, 60 bis 90 Minuten)",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["19.1", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "19.4": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Autogenes Training / Hypnose / Entspannungsverfahren (Einzelbehandlung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.1": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Teilmassage (einzelner Körperteile)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["20.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.2": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Ganzmassage",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["20.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.3": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Bindegewebsmassage oder Segmentmassage",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.4": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Manuelle Lymphdrainage (Teil- oder Ganzbehandlung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.5": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Unterwasserdruckstrahlmassage",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.6": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Krankengymnastische Einzelbehandlung / Bewegungsübungen",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.7": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Extensionsbehandlung (Glisson-Schlinge, Perlsches Gerät)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.8": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Wärmepackung (Fango, Moor, Paraffin, Heublumen) oder Kaltpackung",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.9": {
+      "abschnitt": "13. Physikalische Therapie (Bäder, Packungen, Massagen, Krankengymnastik)",
+      "beschreibung": "Medizinisches Voll- oder Teilbad (auch mit Zusätzen, Kneipp-Güsse)",
+      "min": 6.50,
+      "max": 12.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.1": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Akupunktur (Nadelung einschließlich Puls- und Zungendiagnostik)",
+      "min": 13.00,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["21.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.2": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Ohrakupunktur oder Akupunktur mit Dauernadeln / Laserakupunktur",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": ["21.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.3": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Moxibustion (Beifuß-Wärmebehandlung)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.1": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Galvanisation, Faradisation, Reizstrombehandlung oder Iontophorese",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.2": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Kurzwelle, Mikrowelle oder Dezimeterwelle (Hochfrequenzbehandlung)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.3": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Ultraschallbehandlung (Phonophorese)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.4": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Bestrahlung mit Ultraviolett- oder Infrarotlicht (Höhensonne, Sollux)",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.5": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Magnetfeldtherapie",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "22.6": {
+      "abschnitt": "15. Elektro- und Strahlentherapie",
+      "beschreibung": "Softlaser-Behandlung",
+      "min": 8.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "23": {
+      "abschnitt": "16. Inhalationen",
+      "beschreibung": "Inhalationstherapie (auch mit Medikamentenzusatz oder Sauerstoff)",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "24.1": {
+      "abschnitt": "17. Fußreflexzonentherapie",
+      "beschreibung": "Reflexzonentherapie am Fuß",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "25.1": {
+      "abschnitt": "18. Injektionen, Infusionen, Neuraltherapie",
+      "beschreibung": "Subkutane oder intrakutane Injektion (einschließlich Quaddelung)",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Auslagen für Arzneimittel können gesondert berechnet werden."
+    },
+    "25.2": {
+      "abschnitt": "18. Injektionen, Infusionen, Neuraltherapie",
+      "beschreibung": "Intramuskuläre Injektion",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "25.3": {
+      "abschnitt": "18. Injektionen, Infusionen, Neuraltherapie",
+      "beschreibung": "Intravenöse Injektion",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "25.4": {
+      "abschnitt": "18. Injektionen, Infusionen, Neuraltherapie",
+      "beschreibung": "Intravenöse Infusion (Dauertropfinfusion)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "25.5": {
+      "abschnitt": "18. Injektionen, Infusionen, Neuraltherapie",
+      "beschreibung": "Neuraltherapie nach Huneke (Segment- oder Störfeldbehandlung mit Lokalanästhetika)",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "26.1": {
+      "abschnitt": "19. Eigenblut- und Ozontherapie",
+      "beschreibung": "Eigenblutbehandlung (Entnahme und Reinjektion, unverändert oder potenziert)",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "26.2": {
+      "abschnitt": "19. Eigenblut- und Ozontherapie",
+      "beschreibung": "Ozon-Sauerstoff-Therapie (kleine Eigenblutbehandlung oder Begasung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "26.3": {
+      "abschnitt": "19. Eigenblut- und Ozontherapie",
+      "beschreibung": "Große Ozon-Eigenblutbehandlung (hyperbare Ozontherapie)",
+      "min": 26.00,
+      "max": 46.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "26.4": {
+      "abschnitt": "19. Eigenblut- und Ozontherapie",
+      "beschreibung": "Hämatogene Oxidationstherapie (HOT) oder UVB-Blutbestrahlung",
+      "min": 26.00,
+      "max": 46.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.1": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Trockenes Schröpfen oder Schröpfkopfmassage",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["27.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.2": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Blutiges Schröpfen",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": ["27.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.3": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Baunscheidt-Verfahren",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.4": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Cantharidenpflaster-Behandlung",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.5": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Aderlass (Venaesectio)",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.6": {
+      "abschnitt": "20. Ausleitende Verfahren (Schröpfen, Baunscheidtieren, Aderlass, Blutegel)",
+      "beschreibung": "Ansetzen von Blutegeln (zuzüglich Auslagen für Blutegel)",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "28": {
+      "abschnitt": "21. Roeder-Verfahren",
+      "beschreibung": "Mandelabsaugung und -massage nach Roeder",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "29": {
+      "abschnitt": "22. Symbioselenkung / Mikrobiologische Therapie",
+      "beschreibung": "Aufstellung eines individuellen Plans zur Darmsanierung / Symbioselenkung",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "30.1": {
+      "abschnitt": "23. Colon-Hydro-Therapie / Darmeinläufe",
+      "beschreibung": "Reinigungseinlauf oder Medizinalklistier",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "30.2": {
+      "abschnitt": "23. Colon-Hydro-Therapie / Darmeinläufe",
+      "beschreibung": "Colon-Hydro-Therapie (Darmspülung mit Spezialgerät)",
+      "min": 20.50,
+      "max": 36.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "31.1": {
+      "abschnitt": "24. Augen-, Ohren- und Nasenbehandlungen",
+      "beschreibung": "Augenspülung, Einträufeln von Medikamenten oder Salbenapplikation",
+      "min": 3.50,
+      "max": 6.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "31.2": {
+      "abschnitt": "24. Augen-, Ohren- und Nasenbehandlungen",
+      "beschreibung": "Ohrspülung (Entfernung von Zerumen) oder Ohrenkerzenbehandlung",
+      "min": 5.50,
+      "max": 9.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "31.3": {
+      "abschnitt": "24. Augen-, Ohren- und Nasenbehandlungen",
+      "beschreibung": "Nasentamponade oder Nasenspülung",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "32": {
+      "abschnitt": "25. Gynäkologische und urologische Behandlungen",
+      "beschreibung": "Vaginale Untersuchung und lokale Behandlung (Einlage, Spülung)",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "33.1": {
+      "abschnitt": "26. Proktologische Behandlungen",
+      "beschreibung": "Rektale Digitaluntersuchung und lokale Behandlung",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "33.2": {
+      "abschnitt": "26. Proktologische Behandlungen",
+      "beschreibung": "Proktoskopie / Rektoskopie einschließlich Behandlung",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "34.1": {
+      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
+      "beschreibung": "Osteopathische Behandlung der Wirbelsäule",
+      "min": 12.50,
+      "max": 21.00,
+      "ausschluss_gleicher_tag": ["34.2"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben Ziffer 34.2 am selben Tag berechnungsfähig."
+    },
+    "34.2": {
+      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
+      "beschreibung": "Gezielter chiropraktischer Eingriff an der Wirbelsäule",
+      "min": 15.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["34.1"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben Ziffer 34.1 am selben Tag berechnungsfähig."
+    },
+    "35.1": {
+      "abschnitt": "28. Gelenkbehandlungen",
+      "beschreibung": "Osteopathische oder chiropraktische Behandlung eines oder mehrerer Gelenke",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["35.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "35.2": {
+      "abschnitt": "28. Gelenkbehandlungen",
+      "beschreibung": "Mobilisation oder Reposition eines Gelenks",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": ["35.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "36": {
+      "abschnitt": "29. Verbände und Taping",
+      "beschreibung": "Anlegen eines Stütz-, Kompressions- oder Tapeverbandes (zuzüglich Materialkosten)",
+      "min": 5.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "37.1": {
+      "abschnitt": "30. Kleine chirurgische Maßnahmen / Wundversorgung",
+      "beschreibung": "Erstversorgung einer kleinen Wunde (Reinigung, Verband)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "37.2": {
+      "abschnitt": "30. Kleine chirurgische Maßnahmen / Wundversorgung",
+      "beschreibung": "Versorgung einer größeren oder verunreinigten Wunde / Abszessspaltung",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "37.3": {
+      "abschnitt": "30. Kleine chirurgische Maßnahmen / Wundversorgung",
+      "beschreibung": "Entfernung von Fäden, Klammern oder kleinen Fremdkörpern",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "38": {
+      "abschnitt": "31. Warzen- und Hautbehandlungen",
+      "beschreibung": "Entfernung von Warzen, Hühneraugen oder kleinen Hautwucherungen (Kauterisation, Kryotherapie)",
+      "min": 6.50,
+      "max": 12.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "39": {
+      "abschnitt": "32. Katheterisierung / Sondierung",
+      "beschreibung": "Katheterisierung der Harnblase",
+      "min": 8.00,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "40.1": {
+      "abschnitt": "33. Diätetik und Ernährungsberatung",
+      "beschreibung": "Aufstellung eines individuellen Diät- und Ernährungsplans",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    }
+  }
+}
+

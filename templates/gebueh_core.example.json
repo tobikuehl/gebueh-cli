@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "titel": "GebüH 1985 – Kernkatalog (Allgemein, Physikalisch, Akupunktur, Osteopathie/Chiropraktik, Psychotherapie)",
+    "waehrung": "EUR",
+    "version": "1985-core"
+  },
+  "ziffern": {
+    "1": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Die erste eingehende Untersuchung einschließlich Beratung",
+      "min": 12.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["2", "3", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": 1,
+      "hinweis": "Nur einmal im Behandlungsfall (innerhalb von 6 Monaten) berechnungsfähig."
+    },
+    "2": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Durchführung des Heilplans, Untersuchung und Beratung",
+      "min": 5.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["1", "3", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht mehr als zweimal wöchentlich ohne besondere Begründung."
+    },
+    "3": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Eingehende Beratung, die das gewöhnliche Maß übersteigt (auch mit Untersuchung)",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": ["1", "2", "4", "5", "19.1", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "4": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Eingehende Untersuchung, die das gewöhnliche Maß übersteigt",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "5", "19.1", "19.2"],
+      "max_pro_fall": 1,
+      "hinweis": "Nur einmal im Krankheitsfall (innerhalb von 6 Monaten)."
+    },
+    "5": {
+      "abschnitt": "1. Allgemeine Leistungen",
+      "beschreibung": "Kurze Beratung, auch fernmündlich",
+      "min": 4.50,
+      "max": 7.50,
+      "ausschluss_alle_anderen": true,
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben anderen Leistungen am selben Tag berechnungsfähig."
+    },
+    "10.1": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Kurze Bescheinigung oder kurzes Zeugnis",
+      "min": 4.50,
+      "max": 8.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.2": {
+      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
+      "beschreibung": "Ausführlicher schriftlicher Krankheits- und Befundbericht",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.1": {
+      "abschnitt": "4. Spezialuntersuchungen",
+      "beschreibung": "Eingehende neurologische Untersuchung",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "19.1": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Psychotherapie (Dauer 50 bis 90 Minuten)",
+      "min": 26.00,
+      "max": 46.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.2"],
+      "max_pro_fall": null,
+      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.2 aus."
+    },
+    "19.2": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Psychotherapeutische Behandlung / Beratung (Dauer 20 bis 50 Minuten)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.1"],
+      "max_pro_fall": null,
+      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.1 aus."
+    },
+    "19.4": {
+      "abschnitt": "12. Psychotherapie",
+      "beschreibung": "Autogenes Training / Hypnose / Entspannungsverfahren (Einzelbehandlung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.1": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Teilmassage (einzelner Körperteile)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["20.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.2": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Ganzmassage",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["20.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.3": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Bindegewebsmassage oder Segmentmassage",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.4": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Manuelle Lymphdrainage (Teil- oder Ganzbehandlung)",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.6": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Krankengymnastische Einzelbehandlung / Bewegungsübungen",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.8": {
+      "abschnitt": "13. Physikalische Therapie",
+      "beschreibung": "Wärmepackung (Fango, Moor, Paraffin, Heublumen) oder Kaltpackung",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.1": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Akupunktur (Nadelung einschließlich Puls- und Zungendiagnostik)",
+      "min": 13.00,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["21.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.2": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Ohrakupunktur oder Akupunktur mit Dauernadeln / Laserakupunktur",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": ["21.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "21.3": {
+      "abschnitt": "14. Akupunktur",
+      "beschreibung": "Moxibustion (Beifuß-Wärmebehandlung)",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.1": {
+      "abschnitt": "20. Ausleitende Verfahren",
+      "beschreibung": "Trockenes Schröpfen oder Schröpfkopfmassage",
+      "min": 6.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": ["27.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "27.2": {
+      "abschnitt": "20. Ausleitende Verfahren",
+      "beschreibung": "Blutiges Schröpfen",
+      "min": 9.00,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": ["27.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "34.1": {
+      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
+      "beschreibung": "Osteopathische Behandlung der Wirbelsäule",
+      "min": 12.50,
+      "max": 21.00,
+      "ausschluss_gleicher_tag": ["34.2"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben Ziffer 34.2 am selben Tag berechnungsfähig."
+    },
+    "34.2": {
+      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
+      "beschreibung": "Gezielter chiropraktischer Eingriff an der Wirbelsäule",
+      "min": 15.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": ["34.1"],
+      "max_pro_fall": null,
+      "hinweis": "Nicht neben Ziffer 34.1 am selben Tag berechnungsfähig."
+    },
+    "35.1": {
+      "abschnitt": "28. Gelenkbehandlungen",
+      "beschreibung": "Osteopathische oder chiropraktische Behandlung eines oder mehrerer Gelenke",
+      "min": 10.50,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": ["35.2"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "35.2": {
+      "abschnitt": "28. Gelenkbehandlungen",
+      "beschreibung": "Mobilisation oder Reposition eines Gelenks",
+      "min": 13.00,
+      "max": 23.00,
+      "ausschluss_gleicher_tag": ["35.1"],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "36": {
+      "abschnitt": "29. Verbände und Taping",
+      "beschreibung": "Anlegen eines Stütz-, Kompressions- oder Tapeverbandes (zuzüglich Materialkosten)",
+      "min": 5.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    }
+  }
+}

@@ -1,0 +1,6 @@
+config.toml
+data/
+gebueh-cli.desktop
+.venv/
+__pycache__/
+*.py[cod]

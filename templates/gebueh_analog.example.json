@@ -1,0 +1,26 @@
+[
+  {
+    "code": "A1",
+    "analog_zu": "21.1",
+    "ist_analog": true,
+    "beschreibung": "Dry Needling (myofasziale Triggerpunkt-Nadelung) analog Ziffer 21.1",
+    "betrag": 26.00,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand (myofasziale Triggerpunktbehandlung mittels steriler Einmalnadeln)."
+  },
+  {
+    "code": "A2",
+    "analog_zu": "34.1",
+    "ist_analog": true,
+    "beschreibung": "Kraniosakrale / viszerale osteopathische Behandlung analog Ziffer 34.1",
+    "betrag": 21.00,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand."
+  },
+  {
+    "code": "34.1-BH",
+    "analog_zu": "34.1",
+    "ist_analog": false,
+    "beschreibung": "Osteopathische Behandlung der Wirbelsäule",
+    "betrag": 12.50,
+    "begruendung": ""
+  }
+]

@@ -1,0 +1,2 @@
+rechnungsnummer;rechnungsdatum;behandlungstage;patient_id;patient_name;diagnose;tarif;ziffern;gesamtbetrag;status;pdf_datei
+2026-0001;2026-01-15;2026-01-08, 2026-01-15;P001;Mara Mustermann;BWS-Blockierung, Myogelosen;gebueh_standard;1, 19.1, A1;85.50;bezahlt;archiv/2026-0001_Mustermann.pdf

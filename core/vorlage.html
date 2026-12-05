@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 25mm 25mm;
+    @bottom-center {
+      content: "{{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }} · St.-Nr. {{ praxis.steuernummer }}";
+      font-size: 8pt;
+      color: #666;
+    }
+  }
+  body { font-family: sans-serif; font-size: 10pt; color: #222; line-height: 1.4; }
+  .header { display: flex; justify-content: space-between; border-bottom: 1.5px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+  .praxis-title { font-size: 13pt; font-weight: bold; }
+  .praxis-meta { text-align: right; font-size: 8.5pt; color: #444; }
+  .address-block { margin-top: 10mm; margin-bottom: 12mm; min-height: 28mm; }
+  .sender-line { font-size: 7.5pt; color: #666; text-decoration: underline; margin-bottom: 4px; }
+  .meta-box { display: flex; justify-content: space-between; background: #f5f6f7; padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; font-size: 9pt; }
+  h1 { font-size: 13pt; margin: 0 0 8px 0; }
+  .diagnose { margin-bottom: 14px; padding: 6px 10px; border-left: 3px solid #444; background: #fafafa; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt; }
+  th { text-align: left; border-bottom: 1.5px solid #333; padding: 6px 4px; font-size: 8.5pt; text-transform: uppercase; color: #444; }
+  td { padding: 6px 4px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+  .num { text-align: right; white-space: nowrap; }
+  .total-row td { border-top: 1.5px solid #333; border-bottom: 2px double #333; font-weight: bold; font-size: 10.5pt; padding-top: 8px; }
+  .notes { font-size: 8.5pt; color: #444; margin-top: 12px; }
+  .notes p { margin: 4px 0; }
+  .payment { margin-top: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="praxis-title">{{ praxis.name }}</div>
+    <div>{{ praxis.inhaber }} · {{ praxis.berufsbezeichnung }}</div>
+  </div>
+  <div class="praxis-meta">
+    {{ praxis.strasse }}, {{ praxis.plz_ort }}<br>
+    Tel.: {{ praxis.telefon }}<br>
+    {{ praxis.email }} · {{ praxis.web }}
+  </div>
+</div>
+
+<div class="address-block">
+  <div class="sender-line">{{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }}</div>
+  {% if patient.anrede %}{{ patient.anrede }}<br>{% endif %}
+  {% if patient.titel %}{{ patient.titel }} {% endif %}{{ patient.vorname }} {{ patient.nachname }}<br>
+  {{ patient.strasse }}<br>
+  {{ patient.plz }} {{ patient.ort }}
+</div>
+
+<div class="meta-box">
+  <div>
+    <strong>Rechnungsnummer:</strong> {{ rechnungsnummer }}<br>
+    <strong>Patient:</strong> {{ patient.vorname }} {{ patient.nachname }} (geb. {{ patient.geburtsdatum }})
+  </div>
+  <div style="text-align: right;">
+    <strong>Rechnungsdatum:</strong> {{ rechnungsdatum }}<br>
+    <strong>Zahlbar bis:</strong> {{ faellig_datum }}
+  </div>
+</div>
+
+<h1>Liquidation / Rechnung</h1>
+<div class="diagnose"><strong>Diagnose / Befund:</strong> {{ diagnose }}</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 15%;">Datum</th>
+      <th style="width: 18%;">GebüH-Ziffer</th>
+      <th>Leistungsbeschreibung</th>
+      <th class="num" style="width: 15%;">Betrag</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for pos in positionen %}
+    <tr>
+      <td>{{ pos.tag }}</td>
+      <td>{{ pos.code }}</td>
+      <td>{{ pos.beschreibung }}</td>
+      <td class="num">{{ "%.2f"|format(pos.betrag) }} €</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row">
+      <td colspan="3">Gesamtbetrag</td>
+      <td class="num">{{ "%.2f"|format(gesamtbetrag) }} €</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="notes">
+  {% for begruendung in analog_begruendungen %}
+  <p>* {{ begruendung }}</p>
+  {% endfor %}
+  <p>{{ praxis.umsatzsteuer_hinweis }}</p>
+  {% if tarif_hinweis %}<p>{{ tarif_hinweis }}</p>{% endif %}
+</div>
+
+<div class="payment">
+  Bitte überweisen Sie den Gesamtbetrag von <strong>{{ "%.2f"|format(gesamtbetrag) }} €</strong> bis zum <strong>{{ faellig_datum }}</strong> unter Angabe der Rechnungsnummer <strong>{{ rechnungsnummer }}</strong> auf folgendes Konto:<br><br>
+  <strong>Empfänger:</strong> {{ praxis.inhaber }} · <strong>Bank:</strong> {{ bank.bank_name }}<br>
+  <strong>IBAN:</strong> {{ bank.iban }} · <strong>BIC:</strong> {{ bank.bic }}
+</div>
+
+</body>
+</html>
