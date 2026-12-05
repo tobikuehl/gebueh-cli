@@ -282,39 +282,51 @@ def neue_rechnung():
 
         while True:
             positionen = []
-            for tag in tage:
-                ziffern_choices = []
-                for code, info in katalog.items():
-                    exkl = info.get("ausschluss_gleicher_tag", [])
-                    exkl_txt = " [exkl: alle]" if info.get("ausschluss_alle_anderen") else (f" [exkl: {','.join(exkl)}]" if exkl else "")
-                    titel = f"{code:>5} | {info['beschreibung'][:48]:<48} ({info['max']:.2f} €){exkl_txt}"
-                    ziffern_choices.append(
-                        questionary.Choice(
-                            title=titel,
-                            value=("gebueh", code),
-                            checked=(("gebueh", code) in auswahl_pro_tag[tag]),
-                        )
-                    )
-                for a in analog_liste:
-                    basis_info = katalog.get(a["analog_zu"], {})
-                    exkl = basis_info.get("ausschluss_gleicher_tag", [])
-                    exkl_txt = f" [exkl: {','.join(exkl)}]" if exkl else ""
-                    titel = f"{a['code']:>5} | [Analog {a['analog_zu']}] {a['beschreibung'][:35]:<35} ({a['betrag']:.2f} €){exkl_txt}"
-                    ziffern_choices.append(
-                        questionary.Choice(
-                            title=titel,
-                            value=("analog", a["code"]),
-                            checked=(("analog", a["code"]) in auswahl_pro_tag[tag]),
-                        )
-                    )
+            uebernehmen_fuer_alle = False
 
-                gewaehlt = questionary.checkbox(
-                    f"Leistungen am {tag} (Leertaste = wählen, Enter = weiter):",
-                    choices=ziffern_choices,
-                ).ask()
-                if gewaehlt is None:
-                    return
-                auswahl_pro_tag[tag] = gewaehlt
+            for idx, tag in enumerate(tage):
+                if uebernehmen_fuer_alle:
+                    gewaehlt = list(auswahl_pro_tag[tage[0]])
+                    auswahl_pro_tag[tag] = gewaehlt
+                else:
+                    ziffern_choices = []
+                    for code, info in katalog.items():
+                        exkl = info.get("ausschluss_gleicher_tag", [])
+                        exkl_txt = " [exkl: alle]" if info.get("ausschluss_alle_anderen") else (f" [exkl: {','.join(exkl)}]" if exkl else "")
+                        titel = f"{code:>5} | {info['beschreibung'][:48]:<48} ({info['max']:.2f} €){exkl_txt}"
+                        ziffern_choices.append(
+                            questionary.Choice(
+                                title=titel,
+                                value=("gebueh", code),
+                                checked=(("gebueh", code) in auswahl_pro_tag[tag]),
+                            )
+                        )
+                    for a in analog_liste:
+                        basis_info = katalog.get(a["analog_zu"], {})
+                        exkl = basis_info.get("ausschluss_gleicher_tag", [])
+                        exkl_txt = f" [exkl: {','.join(exkl)}]" if exkl else ""
+                        titel = f"{a['code']:>5} | [Analog {a['analog_zu']}] {a['beschreibung'][:35]:<35} ({a['betrag']:.2f} €){exkl_txt}"
+                        ziffern_choices.append(
+                            questionary.Choice(
+                                title=titel,
+                                value=("analog", a["code"]),
+                                checked=(("analog", a["code"]) in auswahl_pro_tag[tag]),
+                            )
+                        )
+
+                    gewaehlt = questionary.checkbox(
+                        f"Leistungen am {tag} (Leertaste = wählen, Enter = weiter):",
+                        choices=ziffern_choices,
+                    ).ask()
+                    if gewaehlt is None:
+                        return
+                    auswahl_pro_tag[tag] = gewaehlt
+
+                    if idx == 0 and len(tage) > 1 and gewaehlt:
+                        uebernehmen_fuer_alle = questionary.confirm(
+                            f"Selbe Leistungen für alle weiteren {len(tage) - 1} Behandlungstag(e) übernehmen?",
+                            default=True,
+                        ).ask()
 
                 for typ, code in gewaehlt:
                     if typ == "gebueh":
