@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader
 from weasyprint import HTML
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-CORE_DIR = BASE_DIR / "core"
+CORE_DIR = BASE_DIR / ".core"
 DATA_DIR = BASE_DIR / "data"
 
 CONFIG_FILE = BASE_DIR / "config.toml"
@@ -336,7 +336,7 @@ def neue_rechnung():
     praefix = bank.get("rechnungs_praefix") or f"{datetime.now().year}-"
     rechnungsnummer = naechste_rechnungsnummer(praefix)
     gesamtbetrag = sum(p["betrag"] for p in positionen)
-    pdf_datei = f"data/archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
+    pdf_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
     analog_begruendungen = list(dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"]))
 
     env = Environment(loader=FileSystemLoader(CORE_DIR))
