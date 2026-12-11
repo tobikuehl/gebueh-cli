@@ -19,16 +19,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Abhängigkeiten installieren
+      - name: Abhängigkeiten & Test-Tools installieren
         run: |
           python -m pip install --upgrade pip
-          pip install questionary weasyprint jinja2 python-docx "qrcode[pil]"
+          pip install pytest questionary weasyprint jinja2 python-docx "qrcode[pil]"
 
       - name: GebüH-Katalog SHA256 Integrität prüfen
         run: sha256sum -c .core/gebueh_1985.sha256
 
-      - name: Python-Skripte auf Syntaxfehler prüfen
-        run: python -m py_compile .core/*.py
-
       - name: GebüH-CLI Syntax-Check ausführen
         run: python .core/rechnung.py --action check
+
+      - name: Unit-Tests ausführen (pytest)
+        run: pytest tests/
