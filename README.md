@@ -11,6 +11,11 @@ Entwickelt nach dem Local-First-Prinzip ohne Cloud-Abhängigkeiten oder Datenban
   - `honorar`: Reine Sitzungspauschale ohne GebüH-Ziffern (mit konfigurierbarem Standardhonorar und Leistungsbeschreibung in `config.toml`).
 + **GebüH-Plausibilitätsprüfung:** Prüft tagesbezogene Ausschlussziffern (z. B. `1`/`2`/`3`/`4`, `19.1`/`19.2`, `34.1`/`34.2`), Einzelleistungsregeln (Ziffer `5`) sowie 6-Monats-Fallbegrenzungen anhand der bisherigen Rechnungen.
 + **Mehrtägige Sammelrechnungen:** Zuordnung einzelner Behandlungstage je Leistung bzw. Sitzung.
++ **Dualer Export (PDF & DOCX):** Erzeugt bei jeder Rechnungsstellung automatisch zwei Dateien im Ordner `archiv/`:
+  - PDF: Unveränderbares, *DIN 5008-konformes* Archivdokument (via WeasyPrint).
+  - DOCX: Vollständig editierbares Word-Dokument (via python-docx) für individuelle Nachbearbeitungen.
++ **SEPA GiroCode (EPC-QR-Code):** Druckt automatisch einen **Überweisungs-QR-Code** auf PDF und DOCX, damit Patienten den Betrag direkt per Banking-App scannen und bezahlen können.
++ **Design & Personalisierung:** Individuelles Praxis-Logo, wählbare Akzentfarbe (Hex), Begrüßungstext und Schlusstext (konfigurierbar über `config.toml` oder CLI).
 + **Lückenloses Rechnungsverzeichnis:** Protokolliert alle Rechnungen in `rechnungen.csv` und zählt den Nummernkreis automatisch hoch. Bestehende Alt-Rechnungen können vorab einfach per CSV/Tabellenkalkulation eingetragen werden.
 + **Linux-Desktop- & Terminal-Integration:** Automatische Erkennung von `kdialog` (KDE) oder `zenity` (GTK) als Launcher sowie vollständige Bedienung im Terminal (TUI: `questionary`).
 
@@ -35,6 +40,7 @@ cd gebueh-cli
 
 Das Setup-Skript erledigt automatisch:
 1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint` und `jinja2`.
+1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint`, `jinja2`, `python-docx` und `qrcode[pil]`.
 2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
 3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
 
@@ -88,19 +94,33 @@ gebueh-cli/
 │   ├── vorlage.html                 # HTML/CSS-Rechnungstemplate
 │   ├── gebueh_1985.json             # Referenzkatalog
 │   └── gebueh_1985.sha256           # Prüfsumme
-└── .templates/                      # Anonymisierte Vorlagen fürs Git-Repo
-    ├── gebueh-cli.desktop.example
-    ├── config.example.toml
-    ├── patienten.example.csv
-    ├── rechnungen.example.csv
-    ├── gebueh_core.example.json
-    └── gebueh_analog.example.json
+├── .templates/                      # Anonymisierte Vorlagen fürs Git-Repo
+│   ├── gebueh-cli.desktop.example
+│   ├── config.example.toml
+│   ├── patienten.example.csv
+│   ├── rechnungen.example.csv
+│   ├── gebueh_core.example.json
+│   └── gebueh_analog.example.json
+├── tests/
+│   └── test_gebueh.py               # Automated pytest Testsuite
+└── .github/workflows/
+    └── ci.yml                       # GitHub Actions CI Workflow
 ```
 
 ---
 
 ## Wartung & Backup
 Ein erneuter Aufruf von `./install.sh` in einem bereits eingerichteten Verzeichnis prüft alle Pflichtdateien sowie die SHA256-Prüfsumme von `.core/gebueh_1985.json` (`.core/gebueh_1985.sha256`) und bietet an, alle lokalen Daten (`config.toml`, CSV-Dateien, Katalog-Anpassungen und `archiv/*.pdf`) als ZIP-Archiv im übergeordneten Verzeichnis (`../gebueh-cli_backup_YYYY-MM-DD_HHMM.zip`) zu sichern.
+
+## Tests & Continuous Integration (CI)
+Das Repository ist mit automatisierten Unit-Tests (pytest) und einer GitHub Actions CI-Pipeline ausgestattet.
+
+```bash
+# Tests lokal ausführen
+.venv/bin/pytest tests/
+```
+
+Bei jedem Push/Pull-Request auf main führt GitHub Actions automatisch den Syntax-Check, die SHA256-Integritätsprüfung des GebüH-Katalogs sowie die Testsuite aus.
 
 ---
 
