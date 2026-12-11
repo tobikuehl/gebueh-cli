@@ -1,114 +1,375 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<style>
-  @page {
-    size: A4;
-    margin: 22mm 20mm 25mm 25mm;
-    @bottom-center {
-      content: "{{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }} · St.-Nr. {{ praxis.steuernummer }}";
-      font-size: 8pt;
-      color: #666;
+  <meta charset="UTF-8">
+  <title>Rechnung {{ rechnungsnummer }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 15mm 20mm 15mm;
+      @bottom-right {
+        content: "Seite " counter(page) " von " counter(pages);
+        font-family: Arial, sans-serif;
+        font-size: 8pt;
+        color: #777;
+      }
     }
-  }
-  body { font-family: sans-serif; font-size: 10pt; color: #222; line-height: 1.4; }
-  .header { display: flex; justify-content: space-between; border-bottom: 1.5px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
-  .praxis-title { font-size: 13pt; font-weight: bold; }
-  .praxis-meta { text-align: right; font-size: 8.5pt; color: #444; }
-  .address-block { margin-top: 10mm; margin-bottom: 12mm; min-height: 28mm; }
-  .sender-line { font-size: 7.5pt; color: #666; text-decoration: underline; margin-bottom: 4px; }
-  .meta-box { display: flex; justify-content: space-between; background: #f5f6f7; padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; font-size: 9pt; }
-  h1 { font-size: 13pt; margin: 0 0 8px 0; }
-  .diagnose { margin-bottom: 14px; padding: 6px 10px; border-left: 3px solid #444; background: #fafafa; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt; }
-  th { text-align: left; border-bottom: 1.5px solid #333; padding: 6px 4px; font-size: 8.5pt; text-transform: uppercase; color: #444; }
-  td { padding: 6px 4px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-  .num { text-align: right; white-space: nowrap; }
-  .total-row td { border-top: 1.5px solid #333; border-bottom: 2px double #333; font-weight: bold; font-size: 10.5pt; padding-top: 8px; }
-  .notes { font-size: 8.5pt; color: #444; margin-top: 12px; }
-  .notes p { margin: 4px 0; }
-  .payment { margin-top: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 9pt; }
-</style>
+
+    :root {
+      --primary-color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+    }
+
+    body {
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 10pt;
+      line-height: 1.4;
+      color: #333;
+    }
+
+    /* Header Layout */
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+    }
+
+    .header-table td {
+      vertical-align: top;
+    }
+
+    .praxis-info {
+      font-size: 9pt;
+      color: #555;
+    }
+
+    .praxis-name {
+      font-size: 14pt;
+      font-weight: bold;
+      color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+      margin-bottom: 4px;
+    }
+
+    .logo-cell {
+      text-align: right;
+    }
+
+    .logo-img {
+      max-height: 75px;
+      max-width: 200px;
+    }
+
+    /* Empfänger & Meta */
+    .address-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+    }
+
+    .empfaenger-box {
+      width: 60%;
+      vertical-align: top;
+      font-size: 10pt;
+    }
+
+    .absender-zeile {
+      font-size: 7.5pt;
+      color: #777;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .meta-box {
+      width: 40%;
+      vertical-align: top;
+      text-align: right;
+      font-size: 9pt;
+    }
+
+    .meta-title {
+      font-size: 15pt;
+      font-weight: bold;
+      color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+      margin-bottom: 8px;
+    }
+
+    /* Begrüßung */
+    .begruessung {
+      margin-bottom: 15px;
+      white-space: pre-line;
+    }
+
+    /* Tabelle Leistungspositionen */
+    .positionen-tabelle {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      margin-bottom: 15px;
+    }
+
+    .positionen-tabelle th {
+      background-color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+      color: #ffffff;
+      font-weight: bold;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 9pt;
+    }
+
+    .positionen-tabelle th.num,
+    .positionen-tabelle td.num {
+      text-align: right;
+    }
+
+    .positionen-tabelle td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 9.5pt;
+    }
+
+    .positionen-tabelle tr:nth-child(even) td {
+      background-color: #f9fbfd;
+    }
+
+    /* Summenblock */
+    .summen-container {
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .summen-box {
+      float: right;
+      width: 45%;
+      border-top: 2px solid {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+      border-bottom: 2px solid {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+      padding: 8px 10px;
+      background-color: #f4f7f9;
+      text-align: right;
+    }
+
+    .summen-label {
+      font-size: 11pt;
+      font-weight: bold;
+    }
+
+    .summen-betrag {
+      font-size: 13pt;
+      font-weight: bold;
+      color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};
+    }
+
+    .clearfix::after {
+      content: "";
+      clear: both;
+      display: table;
+    }
+
+    /* Fußnoten & Hinweise */
+    .hinweise-section {
+      font-size: 8.5pt;
+      color: #555;
+      margin-top: 20px;
+      margin-bottom: 15px;
+    }
+
+    .schlusstext {
+      margin-top: 15px;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    /* Zahlungsblock mit GiroCode */
+    .payment-container {
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      padding: 12px 15px;
+      background-color: #fafbfc;
+      margin-top: 20px;
+      page-break-inside: avoid;
+    }
+
+    .payment-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .payment-table td {
+      vertical-align: middle;
+    }
+
+    .bank-details {
+      font-size: 9pt;
+      line-height: 1.5;
+    }
+
+    .qr-cell {
+      text-align: right;
+      width: 130px;
+    }
+
+    .qr-img {
+      width: 105px;
+      height: 105px;
+    }
+
+    .qr-hint {
+      font-size: 7.5pt;
+      color: #666;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .footer-legal {
+      margin-top: 25px;
+      padding-top: 8px;
+      border-top: 1px solid #eee;
+      font-size: 8pt;
+      color: #777;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="praxis-title">{{ praxis.name }}</div>
-  <div>{% if praxis.titel %}{{ praxis.titel }} {% endif %}{{ praxis.inhaber }} · {{ praxis.berufsbezeichnung }}</div>
-  {% if praxis.co %}<div>{{ praxis.co }}</div>{% endif %}
-  </div>
-  <div class="praxis-meta">
-    {{ praxis.strasse }}, {{ praxis.plz_ort }}<br>
-    Tel.: {{ praxis.telefon }}<br>
-    {{ praxis.email }} · {{ praxis.web }}
-  </div>
-</div>
-
-<div class="address-block">
-  <div class="sender-line">{{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }}</div>
-  {% if patient.anrede %}{{ patient.anrede }}<br>{% endif %}
-  {% if patient.titel %}{{ patient.titel }} {% endif %}{{ patient.vorname }} {{ patient.nachname }}<br>
-  {% if patient.co %}{{ patient.co }}<br>{% endif %}
-  {{ patient.strasse }}<br>
-  {{ patient.plz }} {{ patient.ort }}
-</div>
-
-<div class="meta-box">
-  <div>
-    <strong>Rechnungsnummer:</strong> {{ rechnungsnummer }}<br>
-    <strong>Patient:</strong> {{ patient.vorname }} {{ patient.nachname }} (geb. {{ patient.geburtsdatum }})
-  </div>
-  <div style="text-align: right;">
-    <strong>Rechnungsdatum:</strong> {{ rechnungsdatum }}<br>
-    <strong>Zahlbar bis:</strong> {{ faellig_datum }}
-  </div>
-</div>
-
-<h1>Liquidation / Rechnung</h1>
-<div class="diagnose"><strong>Diagnose / Befund:</strong> {{ diagnose }}</div>
-
-<table>
-  <thead>
+  <!-- Praxis Header & Logo -->
+  <table class="header-table">
     <tr>
-      <th style="width: 15%;">Datum</th>
-      <th style="width: 18%;">GebüH-Ziffer</th>
-      <th>Leistungsbeschreibung</th>
-      <th class="num" style="width: 15%;">Betrag</th>
+      <td>
+        <div class="praxis-name">{{ praxis.name }}</div>
+        <div class="praxis-info">
+          {% if praxis.inhaber %}<strong>{{ praxis.inhaber }}</strong>{% if praxis.titel %}, {{ praxis.titel }}{% endif %}<br>{% endif %}
+          {% if praxis.berufsbezeichnung %}{{ praxis.berufsbezeichnung }}<br>{% endif %}
+          {{ praxis.strasse }} · {{ praxis.plz_ort }}<br>
+          {% if praxis.telefon %}Tel: {{ praxis.telefon }}{% endif %}
+          {% if praxis.email %} · E-Mail: {{ praxis.email }}{% endif %}
+        </div>
+      </td>
+      <td class="logo-cell">
+        {% if praxis.logo_pfad %}
+        <img src="{{ praxis.logo_pfad }}" class="logo-img" alt="Praxis Logo" />
+        {% endif %}
+      </td>
     </tr>
-  </thead>
-  <tbody>
-    {% for pos in positionen %}
+  </table>
+
+  <!-- Empfänger & Metadaten -->
+  <table class="address-meta-table">
     <tr>
-      <td>{{ pos.tag }}</td>
-      <td>{{ pos.code }}</td>
-      <td>{{ pos.beschreibung }}</td>
-      <td class="num">{{ "%.2f"|format(pos.betrag) }} €</td>
+      <td class="empfaenger-box">
+        <div class="absender-zeile">
+          {{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }}
+        </div>
+        <div>
+          {% if patient.anrede %}{{ patient.anrede }} {% endif %}{% if patient.titel %}{{ patient.titel }} {% endif %}{{ patient.vorname }} {{ patient.nachname }}<br>
+          {% if patient.co %}{{ patient.co }}<br>{% endif %}
+          {{ patient.strasse }}<br>
+          {{ patient.plz }} {{ patient.ort }}
+        </div>
+      </td>
+      <td class="meta-box">
+        <div class="meta-title">RECHNUNG</div>
+        <strong>Rechnungs-Nr.:</strong> {{ rechnungsnummer }}<br>
+        <strong>Datum:</strong> {{ rechnungsdatum }}<br>
+        <strong>Zahlbar bis:</strong> {{ faellig_datum }}<br>
+        {% if patient.id %}<strong>Patienten-ID:</strong> {{ patient.id }}<br>{% endif %}
+      </td>
     </tr>
-    {% endfor %}
-    <tr class="total-row">
-      <td colspan="3">Gesamtbetrag</td>
-      <td class="num">{{ "%.2f"|format(gesamtbetrag) }} €</td>
-    </tr>
-  </tbody>
-</table>
+  </table>
 
-<div class="notes">
-  {% for begruendung in analog_begruendungen %}
-  <p>* {{ begruendung }}</p>
-  {% endfor %}
-  {% if praxis.verbaende %}<p><strong>Mitgliedschaft:</strong> {{ praxis.verbaende | join(" · ") }}</p>{% endif %}
-  {% if praxis.qualifikation_hinweis %}<p>{{ praxis.qualifikation_hinweis }}</p>{% endif %}
-  <p>{{ praxis.umsatzsteuer_hinweis }}</p>
-  {% if tarif_hinweis %}<p>{{ tarif_hinweis }}</p>{% endif %}
-</div>
+  <div style="margin-bottom: 12px;">
+    <strong>Diagnose / Befund:</strong> {{ diagnose }}
+  </div>
 
-<div class="payment">
-  Bitte überweisen Sie den Gesamtbetrag von <strong>{{ "%.2f"|format(gesamtbetrag) }} €</strong> bis zum <strong>{{ faellig_datum }}</strong> unter Angabe der Rechnungsnummer <strong>{{ rechnungsnummer }}</strong> auf folgendes Konto:<br><br>
-  <strong>Empfänger:</strong> {{ praxis.inhaber }} · <strong>Bank:</strong> {{ bank.bank_name }}<br>
-  <strong>IBAN:</strong> {{ bank.iban }} · <strong>BIC:</strong> {{ bank.bic }}
-</div>
+  <!-- Begrüßungstext -->
+  {% if praxis.begruessung %}
+  <div class="begruessung">{{ praxis.begruessung }}</div>
+  {% endif %}
+
+  <!-- Leistungstabelle -->
+  <table class="positionen-tabelle">
+    <thead>
+      <tr>
+        <th style="width: 15%;">Datum</th>
+        <th style="width: 18%;">Ziffer / Code</th>
+        <th style="width: 52%;">Leistungsbeschreibung</th>
+        <th style="width: 15%;" class="num">Betrag (€)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pos in positionen %}
+      <tr>
+        <td>{{ pos.tag }}</td>
+        <td>{{ pos.code }}</td>
+        <td>{{ pos.beschreibung }}</td>
+        <td class="num">{{ "%.2f"|format(pos.betrag) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Gesamtsumme -->
+  <div class="summen-container clearfix">
+    <div class="summen-box">
+      <span class="summen-label">Gesamtbetrag: </span>
+      <span class="summen-betrag">{{ "%.2f"|format(gesamtbetrag) }} €</span>
+    </div>
+  </div>
+
+  <!-- Fußnoten & Tarif-Hinweise -->
+  <div class="hinweise-section">
+    {% if analog_begruendungen %}
+      <p style="margin-bottom: 5px;"><strong>Analog-Bewertungen & Begründungen:</strong></p>
+      <ul style="margin-top: 2px; padding-left: 18px;">
+        {% for b in analog_begruendungen %}
+        <li>{{ b }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if tarif_hinweis %}
+      <p style="margin-top: 8px;"><em>{{ tarif_hinweis }}</em></p>
+    {% endif %}
+
+    {% if praxis.qualifikation_hinweis %}
+      <p style="margin-top: 5px; font-size: 8pt; color: #666;">{{ praxis.qualifikation_hinweis }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Schlusstext -->
+  {% if praxis.schlusstext %}
+  <div class="schlusstext">{{ praxis.schlusstext }}</div>
+  {% else %}
+  <div class="schlusstext">Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer <strong>{{ rechnungsnummer }}</strong> bis zum <strong>{{ faellig_datum }}</strong>.</div>
+  {% endif %}
+
+  <!-- Payment Box mit GiroCode -->
+  <div class="payment-container">
+    <table class="payment-table">
+      <tr>
+        <td class="bank-details">
+          <strong style="color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};">Zahlungsverbindung (SEPA)</strong><br>
+          Empfänger: <strong>{{ bank.inhaber if bank.inhaber else (bank.bank_name if bank.bank_name else praxis.inhaber) }}</strong><br>
+          Bank: {{ bank.bank_name }} · IBAN: <strong>{{ bank.iban }}</strong> · BIC: {{ bank.bic }}<br>
+          Verwendungszweck: <strong>{{ rechnungsnummer }}</strong>
+        </td>
+        {% if qr_code_base64 %}
+        <td class="qr-cell">
+          <img src="data:image/png;base64,{{ qr_code_base64 }}" class="qr-img" alt="SEPA GiroCode" />
+          <div class="qr-hint">GiroCode scannen</div>
+        </td>
+        {% endif %}
+      </tr>
+    </table>
+  </div>
+
+  <!-- Footer Legal -->
+  <div class="footer-legal">
+    {% if praxis.steuernummer %}Steuernummer: {{ praxis.steuernummer }} · {% endif %}
+    {{ praxis.umsatzsteuer_hinweis if praxis.umsatzsteuer_hinweis else 'Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung.' }}
+    {% if praxis.verbaende %}<br>Mitgliedschaften: {{ praxis.verbaende | join(' · ') }}{% endif %}
+  </div>
 
 </body>
 </html>

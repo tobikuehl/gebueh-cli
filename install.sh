@@ -48,7 +48,7 @@ if [ ! -d ".venv" ]; then
     python3 -m venv .venv
 fi
 .venv/bin/pip install --quiet --upgrade pip
-.venv/bin/pip install --quiet questionary weasyprint jinja2
+.venv/bin/pip install --quiet questionary weasyprint jinja2 python-docx "qrcode[pil]"
 echo "✔ Python-Umgebung (.venv) bereit."
 
 mkdir -p data archiv
