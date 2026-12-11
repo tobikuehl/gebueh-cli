@@ -27,8 +27,17 @@ jobs:
       - name: GebüH-Katalog SHA256 Integrität prüfen
         run: sha256sum -c .core/gebueh_1985.sha256
 
+      - name: Vorlagen für Testumgebung initialisieren
+        run: |
+          cp .templates/config.example.toml config.toml
+          mkdir -p data archiv
+          cp .templates/patienten.example.csv data/patienten.csv
+          cp .templates/rechnungen.example.csv data/rechnungen.csv
+          cp .templates/gebueh_core.example.json data/gebueh_core.json
+          cp .templates/gebueh_analog.example.json data/gebueh_analog.json
+
       - name: GebüH-CLI Syntax-Check ausführen
         run: python .core/rechnung.py --action check
 
       - name: Unit-Tests ausführen (pytest)
-        run: pytest tests/
+        run: python -m pytest tests/
