@@ -57,7 +57,7 @@ Anschließend **`config.toml`** öffnen und Praxisdaten, Steuernummer, Bankverbi
 ./gebueh.sh --tui
 ```
 
-### Bestehende Rechnungen übernehmen
+### Bestehende Rechnungen einfügen
 Öffne `rechnungen.csv` (Semikolon-getrennt) in einem Editor oder LibreOffice Calc und trage deine bisherigen Rechnungen mit den vergebenen Nummern ein. Das Skript ermittelt automatisch die höchste Nummer zum konfigurierten Präfix und zählt ab dort weiter.
 
 ---
