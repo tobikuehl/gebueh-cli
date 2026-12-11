@@ -3,13 +3,18 @@ import io
 import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
-import questionary
+
 import qrcode
-from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Inches, Pt, RGBColor
 from jinja2 import Environment, FileSystemLoader
 from weasyprint import HTML
+import questionary
+
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import parse_xml, OxmlElement
+from docx.oxml.ns import nsdecls, qn
+
 from gebueh import plausibilitaetspruefung
 from storage import (
     ANALOG_FILE,
@@ -32,13 +37,28 @@ def nicht_leer(text: str):
     return True if len(text.strip()) > 0 else "Dieses Feld darf nicht leer sein."
 
 
-def erzeuge_girocode_png_bytes(bank: dict, rechnungsnummer: str, gesamtbetrag: float) -> bytes:
-    """Generiert einen standardisierten EPC/GiroCode als PNG-Bytes für SEPA-Überweisungen."""
-    bic = bank.get("bic", "").strip()
-    inhaber = (bank.get("inhaber") or bank.get("bank_name", "")).strip()
-    iban = bank.get("iban", "").replace(" ", "").strip()
+def hex_to_rgb(hex_str: str, default=(26, 79, 124)) -> RGBColor:
+    """Konvertiert einen Hex-Farbcode (z.B. '#1a4f7c') in ein RGBColor-Objekt."""
+    if not hex_str:
+        return RGBColor(*default)
+    hex_str = hex_str.lstrip("#").strip()
+    if len(hex_str) == 6:
+        try:
+            r = int(hex_str[0:2], 16)
+            g = int(hex_str[2:4], 16)
+            b = int(hex_str[4:6], 16)
+            return RGBColor(r, g, b)
+        except ValueError:
+            pass
+    return RGBColor(*default)
 
-    # Standardisierter EPC-QR-Code String (SCT)
+
+def erzeuge_girocode_png_bytes(bank: dict, rechnungsnummer: str, gesamtbetrag: float) -> bytes:
+    """Generiert einen standardisierten EPC/GiroCode als PNG-Bytes."""
+    bic = bank.get("bic", "").strip()
+    inhaber = bank.get("inhaber") or bank.get("bank_name", "")
+    iban = bank.get("iban", "").replace(" ", "").strip()
+    
     epc_data = (
         f"BCD\n002\n1\nSCT\n"
         f"{bic}\n"
@@ -47,12 +67,12 @@ def erzeuge_girocode_png_bytes(bank: dict, rechnungsnummer: str, gesamtbetrag: f
         f"EUR{gesamtbetrag:.2f}\n\n\n"
         f"{rechnungsnummer}"
     )
-
+    
     qr = qrcode.QRCode(version=1, box_size=4, border=2)
     qr.add_data(epc_data)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
-
+    
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
@@ -70,88 +90,191 @@ def erzeuge_docx_rechnung(
     positionen: list[dict],
     gesamtbetrag: float,
     qr_bytes: bytes,
+    tarif_hinweis: str = "",
+    analog_begruendungen: list[str] = None,
 ):
-    """Erstellt ein editierbares Word-Dokument (.docx) der Rechnung."""
+    """Erstellt ein editierbares Word-Dokument (.docx) der Rechnung mit Logo und Akzentfarbe."""
     doc = Document()
+    
+    # Ränder auf 2cm setzen
+    for section in doc.sections:
+        section.top_margin = Inches(0.8)
+        section.bottom_margin = Inches(0.8)
+        section.left_margin = Inches(0.8)
+        section.right_margin = Inches(0.8)
 
-    # Praxis-Kopfzeile (rechtsbündig, dezent)
-    p_praxis = doc.add_paragraph()
-    p_praxis.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    praxis_text = f"{praxis.get('name', '')}\n{praxis.get('inhaber', '')}\n{praxis.get('strasse', '')}, {praxis.get('plz_ort', '')}"
-    if praxis.get("telefon"):
-        praxis_text += f"\nTel: {praxis.get('telefon')}"
-    run_p = p_praxis.add_run(praxis_text)
-    run_p.font.size = Pt(9)
-    run_p.font.color.rgb = RGBColor(100, 100, 100)
+    akzent_rgb = hex_to_rgb(praxis.get("akzentfarbe", "#1a4f7c"))
 
-    # Empfänger-Adresse
-    doc.add_paragraph()
-    p_empfaenger = doc.add_paragraph()
+    # Header-Tabelle für Logo & Praxis-Absender
+    table_hdr = doc.add_table(rows=1, cols=2)
+    table_hdr.autofit = False
+    
+    cell_praxis = table_hdr.rows[0].cells[0]
+    cell_logo = table_hdr.rows[0].cells[1]
+
+    # Praxis-Infos links
+    p_name = cell_praxis.paragraphs[0]
+    run_name = p_name.add_run(praxis.get("name", "Praxis für Naturheilkunde"))
+    run_name.font.size = Pt(14)
+    run_name.font.bold = True
+    run_name.font.color.rgb = akzent_rgb
+
+    p_info = cell_praxis.add_paragraph()
+    p_info.paragraph_format.space_before = Pt(2)
+    info_lines = []
+    if praxis.get("inhaber"):
+        titel_str = f", {praxis['titel']}" if praxis.get("titel") else ""
+        info_lines.append(f"{praxis['inhaber']}{titel_str}")
+    if praxis.get("berufsbezeichnung"):
+        info_lines.append(praxis["berufsbezeichnung"])
+    info_lines.append(f"{praxis.get('strasse', '')} · {praxis.get('plz_ort', '')}")
+    if praxis.get("telefon") or praxis.get("email"):
+        info_lines.append(f"Tel: {praxis.get('telefon', '')} · E-Mail: {praxis.get('email', '')}")
+    
+    run_info = p_info.add_run("\n".join(info_lines))
+    run_info.font.size = Pt(8.5)
+    run_info.font.color.rgb = RGBColor(100, 100, 100)
+
+    # Logo rechts (falls vorhanden)
+    logo_pfad_str = praxis.get("logo_pfad", "").strip()
+    if logo_pfad_str:
+        logo_full = BASE_DIR / logo_pfad_str
+        if logo_full.exists() and logo_full.is_file():
+            p_logo = cell_logo.paragraphs[0]
+            p_logo.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            run_logo = p_logo.add_run()
+            run_logo.add_picture(str(logo_full), width=Inches(1.8))
+
+    doc.add_paragraph()  # Abstand
+
+    # Empfänger & Rechnungs-Metadaten
+    table_meta = doc.add_table(rows=1, cols=2)
+    cell_empf = table_meta.rows[0].cells[0]
+    cell_rechn = table_meta.rows[0].cells[1]
+
+    # Absenderzeile klein
+    p_abs = cell_empf.paragraphs[0]
+    r_abs = p_abs.add_run(f"{praxis.get('name', '')} · {praxis.get('strasse', '')} · {praxis.get('plz_ort', '')}")
+    r_abs.font.size = Pt(7.5)
+    r_abs.font.color.rgb = RGBColor(120, 120, 120)
+
+    # Empfänger
+    p_empf = cell_empf.add_paragraph()
     anrede = f"{patient.get('anrede', '')} {patient.get('titel', '')}".strip()
-    empf_text = f"{anrede} {patient['vorname']} {patient['nachname']}\n"
-    if patient.get("co"):
-        empf_text += f"c/o {patient['co']}\n"
-    empf_text += f"{patient['strasse']}\n{patient['plz']} {patient['ort']}"
-    p_empfaenger.add_run(empf_text)
+    co_str = f"{patient['co']}\n" if patient.get("co") else ""
+    p_empf.add_run(f"{anrede} {patient['vorname']} {patient['nachname']}\n{co_str}{patient['strasse']}\n{patient['plz']} {patient['ort']}")
 
-    # Rechnungs-Titel & Metadaten
+    # Rechnungs-Titel & Daten rechts
+    p_rhead = cell_rechn.paragraphs[0]
+    p_rhead.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    run_rh = p_rhead.add_run("RECHNUNG\n")
+    run_rh.font.size = Pt(16)
+    run_rh.font.bold = True
+    run_rh.font.color.rgb = akzent_rgb
+
+    run_rmeta = p_rhead.add_run(
+        f"Rechnungs-Nr.: {rechnungsnummer}\n"
+        f"Datum: {rechnungsdatum}\n"
+        f"Zahlbar bis: {faellig_datum}\n"
+        f"Patienten-ID: {patient.get('id', '')}"
+    )
+    run_rmeta.font.size = Pt(9)
+
     doc.add_paragraph()
-    h = doc.add_heading(f"Rechnung Nr. {rechnungsnummer}", level=1)
-    p_meta = doc.add_paragraph(f"Rechnungsdatum: {rechnungsdatum}  |  Fällig bis: {faellig_datum}\nDiagnose / Befund: {diagnose}")
-    p_meta.runs[0].font.italic = True
 
-    # Begrüßungstext
+    # Diagnose
+    p_diag = doc.add_paragraph()
+    r_dtitle = p_diag.add_run("Diagnose / Befund: ")
+    r_dtitle.font.bold = True
+    p_diag.add_run(diagnose)
+
+    # Begrüßung
     if praxis.get("begruessung"):
         doc.add_paragraph(praxis["begruessung"])
 
-    # Leistungstabelle
-    table = doc.add_table(rows=1, cols=4)
-    table.style = "Table Grid"
-    hdr_cells = table.rows[0].cells
-    hdr_cells[0].text = "Datum"
-    hdr_cells[1].text = "Ziffer / Code"
-    hdr_cells[2].text = "Leistungsbeschreibung"
-    hdr_cells[3].text = "Betrag (€)"
-    for cell in hdr_cells:
-        cell.paragraphs[0].runs[0].font.bold = True
+    # Positionen-Tabelle
+    table_pos = doc.add_table(rows=1, cols=4)
+    table_pos.style = 'Table Grid'
+    
+    hdr_cells = table_pos.rows[0].cells
+    headers = ['Datum', 'Ziffer / Code', 'Leistungsbeschreibung', 'Betrag (€)']
+    for i, title in enumerate(headers):
+        cell = hdr_cells[i]
+        cell.text = title
+        shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{praxis.get("akzentfarbe", "#1a4f7c").lstrip("#")}"/>')
+        cell._tc.get_or_add_tcPr().append(shading)
+        for p in cell.paragraphs:
+            for r in p.runs:
+                r.font.bold = True
+                r.font.color.rgb = RGBColor(255, 255, 255)
+                r.font.size = Pt(9.5)
 
     for pos in positionen:
-        row_cells = table.add_row().cells
+        row_cells = table_pos.add_row().cells
         row_cells[0].text = str(pos.get("tag", ""))
         row_cells[1].text = str(pos.get("code", ""))
         row_cells[2].text = str(pos.get("beschreibung", ""))
         row_cells[3].text = f"{pos.get('betrag', 0.0):.2f}"
+        
+        # Betrag rechtsbündig
         row_cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
     # Gesamtsumme
     p_summe = doc.add_paragraph()
     p_summe.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    run_s = p_summe.add_run(f"\nGesamtbetrag: {gesamtbetrag:.2f} €")
+    p_summe.paragraph_format.space_before = Pt(12)
+    run_s = p_summe.add_run(f"Gesamtbetrag: {gesamtbetrag:.2f} €")
     run_s.font.bold = True
-    run_s.font.size = Pt(12)
+    run_s.font.size = Pt(13)
+    run_s.font.color.rgb = akzent_rgb
 
-    # Schlusstext & Zahlungsverbindung
+    # Analog-Begründungen & Tarifhinweise
+    if analog_begruendungen:
+        p_an = doc.add_paragraph()
+        p_an.add_run("Analog-Bewertungen & Begründungen:\n").font.bold = True
+        for b in analog_begruendungen:
+            doc.add_paragraph(f"• {b}", style='List Bullet')
+
+    if tarif_hinweis:
+        p_th = doc.add_paragraph()
+        r_th = p_th.add_run(tarif_hinweis)
+        r_th.font.italic = True
+        r_th.font.size = Pt(8.5)
+
+    # Schlusstext
     if praxis.get("schlusstext"):
         doc.add_paragraph(praxis["schlusstext"])
     else:
-        doc.add_paragraph(f"Bitte überweisen Sie den Rechnungsbetrag von {gesamtbetrag:.2f} € bis zum {faellig_datum} auf das unten stehende Konto.")
+        doc.add_paragraph(f"Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer {rechnungsnummer} bis zum {faellig_datum}.")
 
-    p_bank = doc.add_paragraph(
-        f"Bankverbindung: {bank.get('bank_name', '')} | IBAN: {bank.get('iban', '')} | BIC: {bank.get('bic', '')}"
+    # Bankverbindung & GiroCode
+    table_bank = doc.add_table(rows=1, cols=2)
+    cell_binfo = table_bank.rows[0].cells[0]
+    cell_bqr = table_bank.rows[0].cells[1]
+
+    p_bhead = cell_binfo.paragraphs[0]
+    r_bh = p_bhead.add_run("Zahlungsverbindung (SEPA)\n")
+    r_bh.font.bold = True
+    r_bh.font.color.rgb = akzent_rgb
+
+    inhaber_name = bank.get("inhaber") or bank.get("bank_name") or praxis.get("inhaber", "")
+    p_binfo = cell_binfo.add_paragraph(
+        f"Empfänger: {inhaber_name}\n"
+        f"Bank: {bank.get('bank_name', '')}\n"
+        f"IBAN: {bank.get('iban', '')}\n"
+        f"BIC: {bank.get('bic', '')}\n"
+        f"Verwendungszweck: {rechnungsnummer}"
     )
-    p_bank.runs[0].font.size = Pt(9)
-    p_bank.runs[0].font.color.rgb = RGBColor(80, 80, 80)
+    p_binfo.runs[0].font.size = Pt(9)
 
-    # Steuer- / Umsatsteuerhinweis
-    if praxis.get("umsatzsteuer_hinweis"):
-        p_ust = doc.add_paragraph(praxis["umsatzsteuer_hinweis"])
-        p_ust.runs[0].font.size = Pt(8)
-        p_ust.runs[0].font.italic = True
-
-    # GiroCode QR-Code einbinden
     if qr_bytes:
-        doc.add_paragraph("\nGiroCode für schnelle SEPA-Überweisung (per Banking-App scannen):")
-        doc.add_picture(io.BytesIO(qr_bytes), width=Inches(1.5))
+        p_qr = cell_bqr.paragraphs[0]
+        p_qr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_qr.add_run().add_picture(io.BytesIO(qr_bytes), width=Inches(1.2))
+        p_qrhint = cell_bqr.add_paragraph("GiroCode scannen")
+        p_qrhint.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_qrhint.runs[0].font.size = Pt(7.5)
+        p_qrhint.runs[0].font.color.rgb = RGBColor(120, 120, 120)
 
     doc.save(docx_pfad)
 
@@ -371,21 +494,22 @@ def neue_rechnung():
     rechnungsnummer = naechste_rechnungsnummer(praefix)
     gesamtbetrag = sum(p["betrag"] for p in positionen)
     
-    # 1. Dateipfade festlegen
     pdf_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
     docx_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.docx"
     analog_begruendungen = list(dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"]))
 
-    # 2. GiroCode (SEPA QR-Code) generieren
+    # 1. GiroCode generieren
     qr_bytes = erzeuge_girocode_png_bytes(bank, rechnungsnummer, gesamtbetrag)
     qr_b64 = base64.b64encode(qr_bytes).decode("utf-8")
 
-    # 3. PDF generieren (Unveränderliche Archivkopie)
+    # 2. PDF generieren (WeasyPrint / vorlage.html)
     env = Environment(loader=FileSystemLoader(CORE_DIR))
     template = env.get_template("vorlage.html")
     faellig_datum = (
         datetime.strptime(rechnungsdatum, "%Y-%m-%d") + timedelta(days=int(bank.get("zahlungsziel_tage", 14)))
     ).strftime("%Y-%m-%d")
+
+    tarif_hinweis = cfg.get("tarif_hinweise", {}).get(tarif, "")
 
     html_out = template.render(
         praxis=praxis,
@@ -396,7 +520,7 @@ def neue_rechnung():
         faellig_datum=faellig_datum,
         diagnose=diagnose,
         tarif=tarif,
-        tarif_hinweis=cfg.get("tarif_hinweise", {}).get(tarif, ""),
+        tarif_hinweis=tarif_hinweis,
         positionen=positionen,
         gesamtbetrag=gesamtbetrag,
         analog_begruendungen=analog_begruendungen,
@@ -404,7 +528,7 @@ def neue_rechnung():
     )
     HTML(string=html_out, base_url=str(BASE_DIR)).write_pdf(BASE_DIR / pdf_datei)
 
-    # 4. DOCX generieren (Editierbare Kopie für Kunden/Nachbearbeitung)
+    # 3. DOCX generieren (python-docx)
     erzeuge_docx_rechnung(
         docx_pfad=BASE_DIR / docx_datei,
         praxis=praxis,
@@ -417,9 +541,10 @@ def neue_rechnung():
         positionen=positionen,
         gesamtbetrag=gesamtbetrag,
         qr_bytes=qr_bytes,
+        tarif_hinweis=tarif_hinweis,
+        analog_begruendungen=analog_begruendungen,
     )
 
-    # DOCX zum Bearbeiten öffnen
     subprocess.Popen(["xdg-open", str(BASE_DIR / docx_datei)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     row = {
@@ -436,8 +561,8 @@ def neue_rechnung():
         "pdf_datei": pdf_datei,
     }
     append_csv(RECHNUNGEN_FILE, list(row.keys()), row)
-    print(f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erstellt:")
-    print(f"  - PDF (Archiv):     {pdf_datei}")
+    print(f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erfolgreich generiert:")
+    print(f"  - PDF (Archiv):   {pdf_datei}")
     print(f"  - DOCX (Editierbar): {docx_datei}")
 
 
@@ -460,8 +585,13 @@ def config_bearbeiten():
     praxis["email"] = questionary.text("E-Mail:", default=praxis.get("email", "")).ask().strip()
     praxis["web"] = questionary.text("Website:", default=praxis.get("web", "")).ask().strip()
     praxis["steuernummer"] = questionary.text("Steuernummer:", default=praxis.get("steuernummer", "")).ask().strip()
-    praxis["begruessung"] = questionary.text("Begrüßungstext:", default=praxis.get("begruessung", "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:")).ask().strip()
-    praxis["schlusstext"] = questionary.text("Schlusstext:", default=praxis.get("schlusstext", "Bitte überweisen Sie den Rechnungsbetrag bis zum angegebenen Fälligkeitsdatum.")).ask().strip()
+
+    # Design / Personalisierung
+    praxis["logo_pfad"] = questionary.text("Logo-Dateipfad (z. B. assets/logo.png):", default=praxis.get("logo_pfad", "")).ask().strip()
+    praxis["akzentfarbe"] = questionary.text("Akzentfarbe (Hex-Code, z. B. #1a4f7c):", default=praxis.get("akzentfarbe", "#1a4f7c")).ask().strip()
+    praxis["begruessung"] = questionary.text("Begrüßungstext auf der Rechnung:", default=praxis.get("begruessung", "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:")).ask().strip()
+    praxis["schlusstext"] = questionary.text("Schlusstext / Zahlungsaufforderung:", default=praxis.get("schlusstext", "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.")).ask().strip()
+
     praxis["sitzungshonorar"] = float(
         questionary.text("Standard-Sitzungshonorar (EUR):", default=f"{float(praxis.get('sitzungshonorar', 125.0)):.2f}").ask().replace(",", ".")
     )
@@ -484,7 +614,7 @@ def config_bearbeiten():
     bank["rechnungs_praefix"] = questionary.text("Rechnungspräfix (leer = aktuelles Jahr):", default=bank.get("rechnungs_praefix", "")).ask().strip()
 
     def esc(val: str) -> str:
-        return val.replace("\\", "\\\\").replace('"', '\\"')
+        return str(val).replace("\\", "\\\\").replace('"', '\\"')
 
     verbaende_toml = "[" + ", ".join(f'"{esc(v)}"' for v in verbaende_list) + "]"
     ust_hinweis = praxis.get("umsatzsteuer_hinweis", "Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung.")
@@ -507,8 +637,10 @@ def config_bearbeiten():
         f'web = "{esc(praxis["web"])}"',
         f'steuernummer = "{esc(praxis["steuernummer"])}"',
         f'umsatzsteuer_hinweis = "{esc(ust_hinweis)}"',
-        f'begruessung = "{esc(praxis["begruessung"])}"',
-        f'schlusstext = "{esc(praxis["schlusstext"])}"',
+        f'logo_pfad = "{esc(praxis.get("logo_pfad", ""))}"',
+        f'akzentfarbe = "{esc(praxis.get("akzentfarbe", "#1a4f7c"))}"',
+        f'begruessung = "{esc(praxis.get("begruessung", ""))}"',
+        f'schlusstext = "{esc(praxis.get("schlusstext", ""))}"',
         f'sitzungshonorar = {praxis["sitzungshonorar"]:.2f}',
         f'honorar_leistung = "{esc(praxis["honorar_leistung"])}"',
         f'verbaende = {verbaende_toml}',
