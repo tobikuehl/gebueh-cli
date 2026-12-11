@@ -17,8 +17,10 @@ steuernummer = "12/345/67890"
 umsatzsteuer_hinweis = "Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung."
 sitzungshonorar = 125.00
 honorar_leistung = "Osteopathische Behandlung"
+logo_pfad = "assets/logo.png"       # Relativer Pfad zum Logo
+akzentfarbe = "#1a4f7c"             # Hex-Farbcode für Headers & Linien
 begruessung = "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:"
-schlusstext = "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum Fälligkeitsdatum."
+schlusstext = "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum."
 
 # Optional für GKV-Satzungsleistungen (leer lassen, falls nicht benötigt)
 verbaende = ["Verband der Osteopathen Deutschland e.V. (VOD)", "Bund Deutscher Heilpraktiker e.V. (BDH)"]
