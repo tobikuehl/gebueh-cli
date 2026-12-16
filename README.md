@@ -39,7 +39,6 @@ cd gebueh-cli
 ```
 
 Das Setup-Skript erledigt automatisch:
-1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint` und `jinja2`.
 1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint`, `jinja2`, `python-docx` und `qrcode[pil]`.
 2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
 3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
