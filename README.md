@@ -15,7 +15,7 @@ Entwickelt nach dem Local-First-Prinzip ohne Cloud-Abhängigkeiten oder Datenban
   - PDF: Unveränderbares, *DIN 5008-konformes* Archivdokument (via WeasyPrint).
   - DOCX: Vollständig editierbares Word-Dokument (via python-docx) für individuelle Nachbearbeitungen.
 + **SEPA GiroCode (EPC-QR-Code):** Druckt automatisch einen **Überweisungs-QR-Code** auf PDF und DOCX, damit Patienten den Betrag direkt per Banking-App scannen und bezahlen können.
-+ **Design & Personalisierung:** Individuelles Praxis-Logo, wählbare Akzentfarbe (Hex), Begrüßungstext und Schlusstext (konfigurierbar über `config.toml` oder CLI).
++ **Design & Personalisierung:** Individuelles Praxis-Logo (PNG, JPG/JPEG, GIF, BMP), wählbare Akzentfarbe (Hex), Begrüßungstext und Schlusstext (konfigurierbar über `config.toml` oder CLI); die eingegebenen IBAN/BIC werden automatisch validiert.
 + **Lückenloses Rechnungsverzeichnis:** Protokolliert alle Rechnungen in `rechnungen.csv` und zählt den Nummernkreis automatisch hoch. Bestehende Alt-Rechnungen können vorab einfach per CSV/Tabellenkalkulation eingetragen werden.
 + **Linux-Desktop- & Terminal-Integration:** Automatische Erkennung von `kdialog` (KDE) oder `zenity` (GTK) als Launcher sowie vollständige Bedienung im Terminal (TUI: `questionary`).
 
@@ -43,7 +43,7 @@ Das Setup-Skript erledigt automatisch:
 2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
 3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
 
-Anschließend **config.toml** öffnen (oder über das Menü *„Praxisdaten bearbeiten“* starten) und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen. In mehrzeiligen Textfeldern wie Begrüßungs- und Schlusstext können Zeilenumbrüche im Terminal-Dialog einfach als `\n` eingegeben werden.
+Anschließend **config.toml** öffnen (oder über das Menü *„Praxisdaten bearbeiten“* starten) und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen. IBAN, BIC und Logo-Pfad werden direkt geprüft, und in mehrzeiligen Textfeldern wie Begrüßungs- und Schlusstext können Zeilenumbrüche im Terminal-Dialog einfach als `\n` eingegeben werden.
 
 ---
 
@@ -89,9 +89,11 @@ gebueh-cli/
 ├── archiv/                          # Generierte Rechnungs-PDFs (git-ignored)
 ├── .core/                           # Programmlogik & GebüH-1985-Referenz
 │   ├── rechnung.py                  # Einstiegspunkt & Hauptmenü
-│   ├── storage.py                   # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
-│   ├── gebueh.py                    # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
 │   ├── dialogs.py                   # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
+│   ├── gebueh.py                    # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
+│   ├── storage.py                   # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
+│   ├── honorare.py                  # Berechnung und Auswahl individueller und Standard-Honorare
+│   ├── reports.py                   # Offene-Posten-Verwaltung, Zahlungserinnerungen und Steuer-Exporte
 │   ├── vorlage.html                 # HTML/CSS-Rechnungstemplate
 │   ├── gebueh_1985.json             # Referenzkatalog
 │   └── gebueh_1985.sha256           # Prüfsumme
@@ -110,14 +112,20 @@ gebueh-cli/
 
 ---
 
-## Wartung & Backup
-Ein erneuter Aufruf von `./install.sh` in einem bereits eingerichteten Verzeichnis prüft alle Pflichtdateien sowie die SHA256-Prüfsumme von `.core/gebueh_1985.json` (`.core/gebueh_1985.sha256`) und bietet an, alle lokalen Daten (`config.toml`, CSV-Dateien, Katalog-Anpassungen und `archiv/*.pdf`) als ZIP-Archiv im übergeordneten Verzeichnis (`../gebueh-cli_backup_YYYY-MM-DD_HHMM.zip`) zu sichern.
+## Wartung, Updates & Backup
+Nach einem Update über `git pull` (oder zur regelmäßigen Systemprüfung) kann `./install.sh` jederzeit erneut gestartet werden. Dabei werden automatisch:
+
+- Python-Abhängigkeiten in der `.venv` aktualisiert.
+- Neue Konfigurationsoptionen und CSV-Spalten aus `.templates/` in deine bestehenden lokalen Dateien übernommen, ohne eigene Daten zu überschreiben.
+- Syntax, SHA256-Prüfsumme des GebüH-Katalogs sowie Bankdaten (IBAN/BIC) und Logo-Pfad geprüft.
+- Bei Bedarf ein ZIP-Backup der lokalen Praxisdaten im übergeordneten Verzeichnis angelegt.
 
 ## Tests & Continuous Integration (CI)
 Das Repository ist mit automatisierten Unit-Tests (pytest) und einer GitHub Actions CI-Pipeline ausgestattet.
 
 ```bash
 # Tests lokal ausführen
+ruff check
 .venv/bin/pytest tests/
 ```
 
