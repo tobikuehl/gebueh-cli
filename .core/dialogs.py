@@ -413,10 +413,14 @@ def neue_rechnung():
         pid = auswahl.split(" | ")[0]
         patient = next(p for p in patienten if p["id"] == pid)
 
+    default_tarif = (patient.get("tarif") or "").strip().lower()
+    if default_tarif not in ("gebueh", "honorar"):
+        default_tarif = "honorar"
+
     tarif = questionary.select(
         "Abrechnungsart (tarif):",
         choices=["gebueh", "honorar"],
-        default=patient.get("tarif", "gebueh"),
+        default=default_tarif,
     ).ask()
 
     rechnungsdatum = (
