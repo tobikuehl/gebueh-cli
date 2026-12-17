@@ -34,6 +34,7 @@ from dialogs import (
     config_bearbeiten,
     erzeuge_girocode_png_bytes,
     iban_validieren,
+    logo_pfad_validieren,
 )
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen
@@ -441,6 +442,37 @@ class TestBankValidierung(unittest.TestCase):
         self.assertIs(bic_validieren("COBADEFF"), True)
         self.assertIs(bic_validieren(""), True)
         self.assertIsInstance(bic_validieren("123"), str)
+
+
+class TestLogoValidierung(unittest.TestCase):
+    def test_logo_pfad_validierung(self):
+        # Leerer Pfad ist optional und gültig
+        self.assertIs(logo_pfad_validieren(""), True)
+        self.assertIs(logo_pfad_validieren("   "), True)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_base = Path(tmp_dir)
+            (tmp_base / "assets").mkdir()
+            (tmp_base / "assets" / "logo.png").write_bytes(b"fake-png")
+            (tmp_base / "assets" / "logo.JPG").write_bytes(b"fake-jpg")
+            (tmp_base / "assets" / "logo.svg").write_text(
+                "<svg></svg>", encoding="utf-8"
+            )
+
+            with patch("dialogs.BASE_DIR", tmp_base):
+                # Gültige Dateien (inkl. Großbuchstaben bei der Endung)
+                self.assertIs(logo_pfad_validieren("assets/logo.png"), True)
+                self.assertIs(logo_pfad_validieren("assets/logo.JPG"), True)
+
+                # Nicht vorhandene Datei -> Fehlermeldung
+                res_missing = logo_pfad_validieren("assets/gibts_nicht.png")
+                self.assertIsInstance(res_missing, str)
+                self.assertIn("nicht gefunden", res_missing)
+
+                # Nicht unterstütztes Format (SVG) -> Fehlermeldung
+                res_svg = logo_pfad_validieren("assets/logo.svg")
+                self.assertIsInstance(res_svg, str)
+                self.assertIn(".svg", res_svg)
 
 
 if __name__ == "__main__":

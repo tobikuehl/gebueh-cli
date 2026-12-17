@@ -65,6 +65,23 @@ def bic_validieren(text: str):
     return True
 
 
+ERLAUBTE_LOGO_ENDUNGEN = {".png", ".jpg", ".jpeg", ".gif", ".bmp"}
+
+
+def logo_pfad_validieren(text: str):
+    """Prüft, ob der Logo-Pfad leer ist oder auf eine unterstützte Bilddatei verweist."""
+    pfad_str = text.strip()
+    if not pfad_str:
+        return True
+    logo_full = BASE_DIR / pfad_str
+    if not logo_full.exists() or not logo_full.is_file():
+        return f"Datei nicht gefunden: {pfad_str}"
+    if logo_full.suffix.lower() not in ERLAUBTE_LOGO_ENDUNGEN:
+        erlaubt = ", ".join(sorted(ERLAUBTE_LOGO_ENDUNGEN))
+        return f"Nicht unterstütztes Bildformat ({logo_full.suffix}). Erlaubt für PDF & DOCX: {erlaubt}"
+    return True
+
+
 def hex_to_rgb(hex_str: str, default=(26, 79, 124)) -> RGBColor:
     """Konvertiert einen Hex-Farbcode (z.B. '#1a4f7c') in ein RGBColor-Objekt."""
     if not hex_str:
@@ -740,8 +757,9 @@ def config_bearbeiten():
     # Design / Personalisierung
     praxis["logo_pfad"] = (
         questionary.text(
-            "Logo-Dateipfad (z. B. assets/logo.png):",
+            "Logo-Dateipfad (z. B. assets/logo.png, leer = kein Logo):",
             default=praxis.get("logo_pfad", ""),
+            validate=logo_pfad_validieren,
         )
         .ask()
         .strip()
