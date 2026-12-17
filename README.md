@@ -43,7 +43,7 @@ Das Setup-Skript erledigt automatisch:
 2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
 3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
 
-Anschließend **`config.toml`** öffnen und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen.
+Anschließend **config.toml** öffnen (oder über das Menü *„Praxisdaten bearbeiten“* starten) und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen. In mehrzeiligen Textfeldern wie Begrüßungs- und Schlusstext können Zeilenumbrüche im Terminal-Dialog einfach als `\n` eingegeben werden.
 
 ---
 

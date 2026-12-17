@@ -68,7 +68,6 @@ def plausibilitaetspruefung(
     return warnungen
 
 
-
 def analogziffer_anlegen():
     analog_liste = load_json(ANALOG_FILE) if ANALOG_FILE.exists() else []
     full_katalog = load_json(FULL_FILE)["ziffern"]

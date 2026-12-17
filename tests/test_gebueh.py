@@ -2,6 +2,7 @@ import csv
 import importlib.util
 import sys
 import tempfile
+import tomllib
 import unittest
 
 # Mock questionary falls es im Test-Runner fehlt
@@ -28,7 +29,7 @@ if importlib.util.find_spec("docx") is None:
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / ".core"))
 
-from dialogs import erzeuge_girocode_png_bytes
+from dialogs import config_bearbeiten, erzeuge_girocode_png_bytes
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen
 from storage import (
@@ -338,8 +339,8 @@ class TestGiroCode(unittest.TestCase):
 
         with patch("dialogs.qrcode.QRCode") as mock_qr_cls:
             mock_qr = mock_qr_cls.return_value
-            mock_qr.make_image.return_value.save.side_effect = (
-                lambda buf, format: buf.write(b"PNGDATA")
+            mock_qr.make_image.return_value.save.side_effect = lambda buf, format: (
+                buf.write(b"PNGDATA")
             )
 
             # 1. Fallback auf praxis.inhaber (wenn bank.inhaber fehlt)
@@ -362,11 +363,56 @@ class TestGiroCode(unittest.TestCase):
 
             # 3. Expliziter bank.inhaber hat Vorrang
             bank_mit_inhaber = {**bank_ohne_inhaber, "inhaber": "Praxis GbR"}
-            erzeuge_girocode_png_bytes(
-                bank_mit_inhaber, "2026-0003", 50.00, praxis
-            )
+            erzeuge_girocode_png_bytes(bank_mit_inhaber, "2026-0003", 50.00, praxis)
             epc_3 = mock_qr.add_data.call_args[0][0]
             self.assertIn("\nPraxis GbR\n", epc_3)
+
+
+class TestConfigBearbeiten(unittest.TestCase):
+    def test_config_bearbeiten_erzeugt_valides_toml_mit_zeilenumbruechen(self):
+        """Prüft, dass \\n und Sonderzeichen im Dialog als valides TOML gespeichert werden."""
+        start_cfg = {
+            "system": {"dialog": "tui", "katalog": "gebueh_core.json"},
+            "praxis": {
+                "name": "Alt",
+                "plz": "12345",
+                "ort": "Berlin",
+                "begruessung": "Zeile 1\nZeile 2",
+                "schlusstext": "Gruß 1\nGruß 2",
+            },
+            "bank": {"bank_name": "Musterbank", "iban": "DE00", "bic": "BIC"},
+            "tarif_hinweise": {"gebueh": "Hinweis GebüH", "honorar": "Hinweis Honorar"},
+        }
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_config = Path(tmp_dir) / "config.toml"
+
+            def fake_text(_prompt, default="", **_kwargs):
+                mock_q = MagicMock()
+                if "Begrüßungstext" in _prompt:
+                    mock_q.ask.return_value = 'Hallo "Patient",\\nvielen Dank!'
+                elif "Schlusstext" in _prompt:
+                    mock_q.ask.return_value = "Bitte zahlen.\\nHerzliche Grüße"
+                else:
+                    mock_q.ask.return_value = str(default)
+                return mock_q
+
+            with (
+                patch("dialogs.CONFIG_FILE", tmp_config),
+                patch("dialogs.load_config", return_value=start_cfg),
+                patch("dialogs.questionary.text", side_effect=fake_text),
+            ):
+                config_bearbeiten()
+
+            with open(tmp_config, "rb") as f:
+                geladen = tomllib.load(f)
+
+            self.assertEqual(
+                geladen["praxis"]["begruessung"], 'Hallo "Patient",\nvielen Dank!'
+            )
+            self.assertEqual(
+                geladen["praxis"]["schlusstext"], "Bitte zahlen.\nHerzliche Grüße"
+            )
 
 
 if __name__ == "__main__":

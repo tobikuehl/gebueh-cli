@@ -725,27 +725,32 @@ def config_bearbeiten():
         .ask()
         .strip()
     )
+    default_begr = praxis.get(
+        "begruessung",
+        "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:",
+    ).replace("\n", "\\n")
     praxis["begruessung"] = (
         questionary.text(
-            "Begrüßungstext auf der Rechnung:",
-            default=praxis.get(
-                "begruessung",
-                "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:",
-            ),
+            "Begrüßungstext auf der Rechnung (\\n für Zeilenumbruch):",
+            default=default_begr,
         )
         .ask()
         .strip()
+        .replace("\\n", "\n")
     )
+
+    default_schluss = praxis.get(
+        "schlusstext",
+        "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.",
+    ).replace("\n", "\\n")
     praxis["schlusstext"] = (
         questionary.text(
-            "Schlusstext / Zahlungsaufforderung:",
-            default=praxis.get(
-                "schlusstext",
-                "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.",
-            ),
+            "Schlusstext / Zahlungsaufforderung (\\n für Zeilenumbruch):",
+            default=default_schluss,
         )
         .ask()
         .strip()
+        .replace("\\n", "\n")
     )
 
     praxis["sitzungshonorar"] = float(
@@ -811,7 +816,13 @@ def config_bearbeiten():
     )
 
     def esc(val: str) -> str:
-        return str(val).replace("\\", "\\\\").replace('"', '\\"')
+        return (
+            str(val)
+            .replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("\r\n", "\\n")
+            .replace("\n", "\\n")
+        )
 
     verbaende_toml = "[" + ", ".join(f'"{esc(v)}"' for v in verbaende_list) + "]"
     ust_hinweis = praxis.get(
