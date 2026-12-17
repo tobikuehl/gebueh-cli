@@ -165,32 +165,47 @@ if tpl_cfg_path.exists() and loc_cfg_path.exists():
         print(f"-> config.toml aktualisiert ({len([l for l in missing_lines if '=' in l])} neue Option(en) ergänzt).")
 
 # B) CSV-Spalten mit .example.csv abgleichen
+def read_csv_auto(path: Path):
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            with open(path, "r", encoding=enc, newline="") as f:
+                reader = csv.DictReader(f, delimiter=";")
+                return reader.fieldnames or [], list(reader), enc
+        except UnicodeDecodeError:
+            continue
+    raise UnicodeDecodeError(
+        "utf-8/cp1252", b"", 0, 1, f"Unbekannte Zeichenkodierung in {path}"
+    )
+
 csv_pairs = [
     (Path(".templates/patienten.example.csv"), Path("data/patienten.csv")),
     (Path(".templates/rechnungen.example.csv"), Path("data/rechnungen.csv")),
 ]
 for tpl_csv, loc_csv in csv_pairs:
     if tpl_csv.exists() and loc_csv.exists():
-        with open(tpl_csv, "r", encoding="utf-8", newline="") as f:
-            tpl_fields = csv.DictReader(f, delimiter=";").fieldnames or []
-        with open(loc_csv, "r", encoding="utf-8", newline="") as f:
-            reader = csv.DictReader(f, delimiter=";")
-            loc_fields = reader.fieldnames or []
-            rows = list(reader)
+        tpl_fields, _, _ = read_csv_auto(tpl_csv)
+        loc_fields, rows, used_enc = read_csv_auto(loc_csv)
 
         new_cols = [c for c in tpl_fields if c not in loc_fields]
-        if new_cols:
+        if new_cols or used_enc != "utf-8-sig":
             merged_fields = loc_fields + new_cols
             for r in rows:
                 for col in new_cols:
                     r.setdefault(col, "")
-            with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=loc_csv.parent, delete=False) as tf:
+            with tempfile.NamedTemporaryFile(
+                "w", encoding="utf-8", newline="", dir=loc_csv.parent, delete=False
+            ) as tf:
                 tmp_name = tf.name
                 writer = csv.DictWriter(tf, fieldnames=merged_fields, delimiter=";")
                 writer.writeheader()
                 writer.writerows(rows)
             os.replace(tmp_name, loc_csv)
-            print(f"-> {loc_csv} aktualisiert (Spalten ergänzt: {', '.join(new_cols)}).")
+            if new_cols:
+                print(
+                    f"-> {loc_csv} aktualisiert (Spalten ergänzt: {', '.join(new_cols)})."
+                )
+            elif used_enc != "utf-8-sig":
+                print(f"-> {loc_csv} von {used_enc} nach UTF-8 konvertiert.")
 PY
 
 # 2. Syntax aller lokalen Konfigurations-, JSON- und CSV-Dateien prüfen
