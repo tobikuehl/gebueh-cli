@@ -29,7 +29,12 @@ if importlib.util.find_spec("docx") is None:
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / ".core"))
 
-from dialogs import config_bearbeiten, erzeuge_girocode_png_bytes
+from dialogs import (
+    bic_validieren,
+    config_bearbeiten,
+    erzeuge_girocode_png_bytes,
+    iban_validieren,
+)
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen
 from storage import (
@@ -380,7 +385,11 @@ class TestConfigBearbeiten(unittest.TestCase):
                 "begruessung": "Zeile 1\nZeile 2",
                 "schlusstext": "Gruß 1\nGruß 2",
             },
-            "bank": {"bank_name": "Musterbank", "iban": "DE00", "bic": "BIC"},
+            "bank": {
+                "bank_name": "Musterbank",
+                "iban": "DE89370400440532013000",
+                "bic": "BIC",
+            },
             "tarif_hinweise": {"gebueh": "Hinweis GebüH", "honorar": "Hinweis Honorar"},
         }
 
@@ -413,6 +422,25 @@ class TestConfigBearbeiten(unittest.TestCase):
             self.assertEqual(
                 geladen["praxis"]["schlusstext"], "Bitte zahlen.\nHerzliche Grüße"
             )
+
+
+class TestBankValidierung(unittest.TestCase):
+    def test_iban_validierung(self):
+        # Offizielle Bundesbank-/SEPA-Test-IBAN (mit und ohne Leerzeichen)
+        self.assertIs(iban_validieren("DE89 3704 0044 0532 0130 00"), True)
+        self.assertIs(iban_validieren("de89370400440532013000"), True)
+
+        # Zahlendreher -> ungültige Prüfsumme
+        self.assertIsInstance(iban_validieren("DE89 3704 0044 0532 0130 01"), str)
+        # Zu kurz / ungültiger Ländercode
+        self.assertIsInstance(iban_validieren("12345"), str)
+        self.assertIsInstance(iban_validieren(""), str)
+
+    def test_bic_validierung(self):
+        self.assertIs(bic_validieren("COBADEFFXXX"), True)
+        self.assertIs(bic_validieren("COBADEFF"), True)
+        self.assertIs(bic_validieren(""), True)
+        self.assertIsInstance(bic_validieren("123"), str)
 
 
 if __name__ == "__main__":

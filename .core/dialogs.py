@@ -1,5 +1,6 @@
 import base64
 import io
+import re
 import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -34,6 +35,34 @@ from weasyprint import HTML
 
 def nicht_leer(text: str):
     return True if len(text.strip()) > 0 else "Dieses Feld darf nicht leer sein."
+
+
+def iban_validieren(text: str):
+    """Prüft Format und ISO-13616-Prüfsumme (Mod 97) einer IBAN."""
+    iban = text.replace(" ", "").strip().upper()
+    if not iban:
+        return "Bitte eine IBAN eingeben."
+    if not re.match(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$", iban):
+        return "Ungültiges IBAN-Format (z. B. DE89 3704 0044 0532 0130 00)."
+
+    # Erste 4 Zeichen ans Ende schieben & Buchstaben in Zahlen (A=10 .. Z=35) wandeln
+    umgestellt = iban[4:] + iban[:4]
+    ziffern_str = "".join(
+        str(ord(ch) - 55) if ch.isalpha() else ch for ch in umgestellt
+    )
+    if int(ziffern_str) % 97 != 1:
+        return "IBAN-Prüfsumme ist ungültig (Zahlendreher?)."
+    return True
+
+
+def bic_validieren(text: str):
+    """Prüft das ISO-9362-Format einer BIC (8 oder 11 Zeichen, optional leer)."""
+    bic = text.replace(" ", "").strip().upper()
+    if not bic:
+        return True
+    if not re.match(r"^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$", bic):
+        return "Ungültige BIC (muss 8 oder 11 Zeichen lang sein, z. B. COBADEFFXXX)."
+    return True
 
 
 def hex_to_rgb(hex_str: str, default=(26, 79, 124)) -> RGBColor:
@@ -799,8 +828,24 @@ def config_bearbeiten():
     bank["bank_name"] = (
         questionary.text("Bankname:", default=bank.get("bank_name", "")).ask().strip()
     )
-    bank["iban"] = questionary.text("IBAN:", default=bank.get("iban", "")).ask().strip()
-    bank["bic"] = questionary.text("BIC:", default=bank.get("bic", "")).ask().strip()
+    iban_raw = (
+        questionary.text(
+            "IBAN:", default=bank.get("iban", ""), validate=iban_validieren
+        )
+        .ask()
+        .replace(" ", "")
+        .strip()
+        .upper()
+    )
+    # Optional in 4er-Blöcke formatieren für bessere Lesbarkeit auf der Rechnung
+    bank["iban"] = " ".join(iban_raw[i : i + 4] for i in range(0, len(iban_raw), 4))
+    bank["bic"] = (
+        questionary.text("BIC:", default=bank.get("bic", ""), validate=bic_validieren)
+        .ask()
+        .replace(" ", "")
+        .strip()
+        .upper()
+    )
     bank["zahlungsziel_tage"] = int(
         questionary.text(
             "Zahlungsziel (Tage):", default=str(bank.get("zahlungsziel_tage", 14))
