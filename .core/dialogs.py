@@ -5,18 +5,15 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import qrcode
-from jinja2 import Environment, FileSystemLoader
-from weasyprint import HTML
 import questionary
-
 from docx import Document
-from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import parse_xml, OxmlElement
-from docx.oxml.ns import nsdecls, qn
-
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
+from docx.shared import Inches, Pt, RGBColor
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen, honorar_optional_validieren
+from jinja2 import Environment, FileSystemLoader
 from storage import (
     ANALOG_FILE,
     BASE_DIR,
@@ -32,6 +29,7 @@ from storage import (
     load_json,
     naechste_rechnungsnummer,
 )
+from weasyprint import HTML
 
 
 def nicht_leer(text: str):
@@ -54,12 +52,19 @@ def hex_to_rgb(hex_str: str, default=(26, 79, 124)) -> RGBColor:
     return RGBColor(*default)
 
 
-def erzeuge_girocode_png_bytes(bank: dict, rechnungsnummer: str, gesamtbetrag: float) -> bytes:
+def erzeuge_girocode_png_bytes(
+    bank: dict, rechnungsnummer: str, gesamtbetrag: float, praxis: dict | None = None
+) -> bytes:
     """Generiert einen standardisierten EPC/GiroCode als PNG-Bytes."""
     bic = bank.get("bic", "").strip()
-    inhaber = bank.get("inhaber") or bank.get("bank_name", "")
+    inhaber = (
+        bank.get("inhaber")
+        or (praxis.get("inhaber") if praxis else "")
+        or (praxis.get("name") if praxis else "")
+        or ""
+    ).strip()
     iban = bank.get("iban", "").replace(" ", "").strip()
-    
+
     epc_data = (
         f"BCD\n002\n1\nSCT\n"
         f"{bic}\n"
@@ -68,12 +73,12 @@ def erzeuge_girocode_png_bytes(bank: dict, rechnungsnummer: str, gesamtbetrag: f
         f"EUR{gesamtbetrag:.2f}\n\n\n"
         f"{rechnungsnummer}"
     )
-    
+
     qr = qrcode.QRCode(version=1, box_size=4, border=2)
     qr.add_data(epc_data)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
-    
+
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
@@ -92,11 +97,11 @@ def erzeuge_docx_rechnung(
     gesamtbetrag: float,
     qr_bytes: bytes,
     tarif_hinweis: str = "",
-    analog_begruendungen: list[str] = None,
+    analog_begruendungen: list[str] | None = None,
 ):
     """Erstellt ein editierbares Word-Dokument (.docx) der Rechnung mit Logo und Akzentfarbe."""
     doc = Document()
-    
+
     # Ränder auf 2cm setzen
     for section in doc.sections:
         section.top_margin = Inches(0.8)
@@ -109,7 +114,7 @@ def erzeuge_docx_rechnung(
     # Header-Tabelle für Logo & Praxis-Absender
     table_hdr = doc.add_table(rows=1, cols=2)
     table_hdr.autofit = False
-    
+
     cell_praxis = table_hdr.rows[0].cells[0]
     cell_logo = table_hdr.rows[0].cells[1]
 
@@ -128,10 +133,14 @@ def erzeuge_docx_rechnung(
         info_lines.append(f"{praxis['inhaber']}{titel_str}")
     if praxis.get("berufsbezeichnung"):
         info_lines.append(praxis["berufsbezeichnung"])
-    info_lines.append(f"{praxis.get('strasse', '')} · {praxis.get('plz_ort', '')}")
+    info_lines.append(
+        f"{praxis.get('strasse', '')} · {praxis.get('plz', '')} {praxis.get('ort', '')}".rstrip()
+    )
     if praxis.get("telefon") or praxis.get("email"):
-        info_lines.append(f"Tel: {praxis.get('telefon', '')} · E-Mail: {praxis.get('email', '')}")
-    
+        info_lines.append(
+            f"Tel: {praxis.get('telefon', '')} · E-Mail: {praxis.get('email', '')}"
+        )
+
     run_info = p_info.add_run("\n".join(info_lines))
     run_info.font.size = Pt(8.5)
     run_info.font.color.rgb = RGBColor(100, 100, 100)
@@ -155,7 +164,10 @@ def erzeuge_docx_rechnung(
 
     # Absenderzeile klein
     p_abs = cell_empf.paragraphs[0]
-    r_abs = p_abs.add_run(f"{praxis.get('name', '')} · {praxis.get('strasse', '')} · {praxis.get('plz_ort', '')}")
+    r_abs = p_abs.add_run(
+        f"{praxis.get('name', '')} · {praxis.get('strasse', '')} · "
+        f"{praxis.get('plz', '')} {praxis.get('ort', '')}".rstrip()
+    )
     r_abs.font.size = Pt(7.5)
     r_abs.font.color.rgb = RGBColor(120, 120, 120)
 
@@ -163,7 +175,9 @@ def erzeuge_docx_rechnung(
     p_empf = cell_empf.add_paragraph()
     anrede = f"{patient.get('anrede', '')} {patient.get('titel', '')}".strip()
     co_str = f"{patient['co']}\n" if patient.get("co") else ""
-    p_empf.add_run(f"{anrede} {patient['vorname']} {patient['nachname']}\n{co_str}{patient['strasse']}\n{patient['plz']} {patient['ort']}")
+    p_empf.add_run(
+        f"{anrede} {patient['vorname']} {patient['nachname']}\n{co_str}{patient['strasse']}\n{patient['plz']} {patient['ort']}"
+    )
 
     # Rechnungs-Titel & Daten rechts
     p_rhead = cell_rechn.paragraphs[0]
@@ -195,14 +209,16 @@ def erzeuge_docx_rechnung(
 
     # Positionen-Tabelle
     table_pos = doc.add_table(rows=1, cols=4)
-    table_pos.style = 'Table Grid'
-    
+    table_pos.style = "Table Grid"
+
     hdr_cells = table_pos.rows[0].cells
-    headers = ['Datum', 'Ziffer / Code', 'Leistungsbeschreibung', 'Betrag (€)']
+    headers = ["Datum", "Ziffer / Code", "Leistungsbeschreibung", "Betrag (€)"]
     for i, title in enumerate(headers):
         cell = hdr_cells[i]
         cell.text = title
-        shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{praxis.get("akzentfarbe", "#1a4f7c").lstrip("#")}"/>')
+        shading = parse_xml(
+            f'<w:shd {nsdecls("w")} w:fill="{praxis.get("akzentfarbe", "#1a4f7c").lstrip("#")}"/>'
+        )
         cell._tc.get_or_add_tcPr().append(shading)
         for p in cell.paragraphs:
             for r in p.runs:
@@ -216,7 +232,7 @@ def erzeuge_docx_rechnung(
         row_cells[1].text = str(pos.get("code", ""))
         row_cells[2].text = str(pos.get("beschreibung", ""))
         row_cells[3].text = f"{pos.get('betrag', 0.0):.2f}"
-        
+
         # Betrag rechtsbündig
         row_cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
@@ -234,7 +250,7 @@ def erzeuge_docx_rechnung(
         p_an = doc.add_paragraph()
         p_an.add_run("Analog-Bewertungen & Begründungen:\n").font.bold = True
         for b in analog_begruendungen:
-            doc.add_paragraph(f"• {b}", style='List Bullet')
+            doc.add_paragraph(f"• {b}", style="List Bullet")
 
     if tarif_hinweis:
         p_th = doc.add_paragraph()
@@ -246,7 +262,9 @@ def erzeuge_docx_rechnung(
     if praxis.get("schlusstext"):
         doc.add_paragraph(praxis["schlusstext"])
     else:
-        doc.add_paragraph(f"Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer {rechnungsnummer} bis zum {faellig_datum}.")
+        doc.add_paragraph(
+            f"Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer {rechnungsnummer} bis zum {faellig_datum}."
+        )
 
     # Bankverbindung & GiroCode
     table_bank = doc.add_table(rows=1, cols=2)
@@ -258,7 +276,9 @@ def erzeuge_docx_rechnung(
     r_bh.font.bold = True
     r_bh.font.color.rgb = akzent_rgb
 
-    inhaber_name = bank.get("inhaber") or bank.get("bank_name") or praxis.get("inhaber", "")
+    inhaber_name = (
+        bank.get("inhaber") or praxis.get("inhaber") or praxis.get("name", "")
+    )
     p_binfo = cell_binfo.add_paragraph(
         f"Empfänger: {inhaber_name}\n"
         f"Bank: {bank.get('bank_name', '')}\n"
@@ -287,17 +307,27 @@ def patient_anlegen() -> dict:
     titel = questionary.text("Titel (optional, z. B. Dr.):").ask().strip()
     vorname = questionary.text("Vorname:", validate=nicht_leer).ask().strip()
     nachname = questionary.text("Nachname:", validate=nicht_leer).ask().strip()
-    geburtsdatum = questionary.text("Geburtsdatum (YYYY-MM-DD):", validate=nicht_leer).ask().strip()
+    geburtsdatum = (
+        questionary.text("Geburtsdatum (YYYY-MM-DD):", validate=nicht_leer)
+        .ask()
+        .strip()
+    )
     co = questionary.text("Adresszusatz / c/o (optional):").ask().strip()
-    strasse = questionary.text("Straße & Hausnummer:", validate=nicht_leer).ask().strip()
+    strasse = (
+        questionary.text("Straße & Hausnummer:", validate=nicht_leer).ask().strip()
+    )
     plz = questionary.text("PLZ:", validate=nicht_leer).ask().strip()
     ort = questionary.text("Ort:", validate=nicht_leer).ask().strip()
     tarif = questionary.select("Standard-Tarif:", choices=["gebueh", "honorar"]).ask()
-    patientenhonorar = questionary.text(
-        "Individuelles Patientenhonorar pro Sitzung (EUR, leer = Standardhonorar):",
-        default="",
-        validate=honorar_optional_validieren,
-    ).ask().strip()
+    patientenhonorar = (
+        questionary.text(
+            "Individuelles Patientenhonorar pro Sitzung (EUR, leer = Standardhonorar):",
+            default="",
+            validate=honorar_optional_validieren,
+        )
+        .ask()
+        .strip()
+    )
 
     row = {
         "id": next_id,
@@ -324,7 +354,9 @@ def neue_rechnung():
     bank = cfg["bank"]
     patienten = load_csv(PATIENTEN_FILE)
 
-    choices = [f"{p['id']} | {p['nachname']}, {p['vorname']} ({p['tarif']})" for p in patienten]
+    choices = [
+        f"{p['id']} | {p['nachname']}, {p['vorname']} ({p['tarif']})" for p in patienten
+    ]
     choices.append("+ Neuen Patienten anlegen")
     auswahl = questionary.select("Patient auswählen:", choices=choices).ask()
     if not auswahl:
@@ -341,13 +373,25 @@ def neue_rechnung():
         default=patient.get("tarif", "gebueh"),
     ).ask()
 
-    rechnungsdatum = questionary.text(
-        "Rechnungsdatum (YYYY-MM-DD):", default=datetime.now().strftime("%Y-%m-%d")
-    ).ask().strip()
-    diagnose = questionary.text(
-        "Diagnose / Befund (Pflichtfeld):",
-        validate=lambda text: True if len(text.strip()) > 0 else "Bitte eine Diagnose oder einen Befund eingeben.",
-    ).ask().strip()
+    rechnungsdatum = (
+        questionary.text(
+            "Rechnungsdatum (YYYY-MM-DD):", default=datetime.now().strftime("%Y-%m-%d")
+        )
+        .ask()
+        .strip()
+    )
+    diagnose = (
+        questionary.text(
+            "Diagnose / Befund (Pflichtfeld):",
+            validate=lambda text: (
+                True
+                if len(text.strip()) > 0
+                else "Bitte eine Diagnose oder einen Befund eingeben."
+            ),
+        )
+        .ask()
+        .strip()
+    )
 
     tage_raw = questionary.text(
         "Behandlungstag(e) (kommagetrennt, YYYY-MM-DD):", default=rechnungsdatum
@@ -362,26 +406,34 @@ def neue_rechnung():
         if honorar_betrag is None:
             return
         default_leistung = praxis.get("honorar_leistung", "Osteopathische Behandlung")
-        leistung_text = questionary.text(
-            "Leistungsbeschreibung:",
-            default=default_leistung,
-        ).ask().strip()
+        leistung_text = (
+            questionary.text(
+                "Leistungsbeschreibung:",
+                default=default_leistung,
+            )
+            .ask()
+            .strip()
+        )
 
         for tag in tage:
-            positionen.append({
-                "tag": tag,
-                "code": "—",
-                "basis_code": "",
-                "beschreibung": leistung_text,
-                "betrag": honorar_betrag,
-                "begruendung": "",
-            })
+            positionen.append(
+                {
+                    "tag": tag,
+                    "code": "—",
+                    "basis_code": "",
+                    "beschreibung": leistung_text,
+                    "betrag": honorar_betrag,
+                    "begruendung": "",
+                }
+            )
     else:
         default_kat = cfg.get("system", {}).get("katalog", "gebueh_core.json")
         katalog_wahl = questionary.select(
             "GebüH-Katalog:",
             choices=["gebueh_core.json", "gebueh_1985.json"],
-            default=default_kat if default_kat in ["gebueh_core.json", "gebueh_1985.json"] else "gebueh_core.json",
+            default=default_kat
+            if default_kat in ["gebueh_core.json", "gebueh_1985.json"]
+            else "gebueh_core.json",
         ).ask()
         katalog_path = CORE_FILE if katalog_wahl == "gebueh_core.json" else FULL_FILE
         katalog = load_json(katalog_path)["ziffern"]
@@ -402,7 +454,11 @@ def neue_rechnung():
                     ziffern_choices = []
                     for code, info in katalog.items():
                         exkl = info.get("ausschluss_gleicher_tag", [])
-                        exkl_txt = " [exkl: alle]" if info.get("ausschluss_alle_anderen") else (f" [exkl: {','.join(exkl)}]" if exkl else "")
+                        exkl_txt = (
+                            " [exkl: alle]"
+                            if info.get("ausschluss_alle_anderen")
+                            else (f" [exkl: {','.join(exkl)}]" if exkl else "")
+                        )
                         titel = f"{code:>5} | {info['beschreibung'][:48]:<48} ({info['max']:.2f} €){exkl_txt}"
                         ziffern_choices.append(
                             questionary.Choice(
@@ -441,31 +497,41 @@ def neue_rechnung():
                 for typ, code in gewaehlt:
                     if typ == "gebueh":
                         info = katalog[code]
-                        positionen.append({
-                            "tag": tag,
-                            "code": code,
-                            "basis_code": code,
-                            "beschreibung": info["beschreibung"],
-                            "betrag": float(info["max"]),
-                            "begruendung": "",
-                        })
+                        positionen.append(
+                            {
+                                "tag": tag,
+                                "code": code,
+                                "basis_code": code,
+                                "beschreibung": info["beschreibung"],
+                                "betrag": float(info["max"]),
+                                "begruendung": "",
+                            }
+                        )
                     else:
                         a = analog_map[code]
-                        anzeige_code = f"{code} (analog {a['analog_zu']})" if a.get("ist_analog", True) else a["analog_zu"]
-                        positionen.append({
-                            "tag": tag,
-                            "code": anzeige_code,
-                            "basis_code": a["analog_zu"],
-                            "beschreibung": a["beschreibung"],
-                            "betrag": float(a["betrag"]),
-                            "begruendung": a.get("begruendung", ""),
-                        })
+                        anzeige_code = (
+                            f"{code} (analog {a['analog_zu']})"
+                            if a.get("ist_analog", True)
+                            else a["analog_zu"]
+                        )
+                        positionen.append(
+                            {
+                                "tag": tag,
+                                "code": anzeige_code,
+                                "basis_code": a["analog_zu"],
+                                "beschreibung": a["beschreibung"],
+                                "betrag": float(a["betrag"]),
+                                "begruendung": a.get("begruendung", ""),
+                            }
+                        )
 
             if not positionen:
                 print("✖ Keine Positionen ausgewählt. Abbruch.")
                 return
 
-            warnungen = plausibilitaetspruefung(patient["id"], positionen, katalog, tarif)
+            warnungen = plausibilitaetspruefung(
+                patient["id"], positionen, katalog, tarif
+            )
             if not warnungen:
                 break
 
@@ -496,20 +562,23 @@ def neue_rechnung():
     praefix = bank.get("rechnungs_praefix") or f"{datetime.now().year}-"
     rechnungsnummer = naechste_rechnungsnummer(praefix)
     gesamtbetrag = sum(p["betrag"] for p in positionen)
-    
+
     pdf_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
     docx_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.docx"
-    analog_begruendungen = list(dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"]))
+    analog_begruendungen = list(
+        dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"])
+    )
 
     # 1. GiroCode generieren
-    qr_bytes = erzeuge_girocode_png_bytes(bank, rechnungsnummer, gesamtbetrag)
+    qr_bytes = erzeuge_girocode_png_bytes(bank, rechnungsnummer, gesamtbetrag, praxis)
     qr_b64 = base64.b64encode(qr_bytes).decode("utf-8")
 
     # 2. PDF generieren (WeasyPrint / vorlage.html)
     env = Environment(loader=FileSystemLoader(CORE_DIR))
     template = env.get_template("vorlage.html")
     faellig_datum = (
-        datetime.strptime(rechnungsdatum, "%Y-%m-%d") + timedelta(days=int(bank.get("zahlungsziel_tage", 14)))
+        datetime.strptime(rechnungsdatum, "%Y-%m-%d")
+        + timedelta(days=int(bank.get("zahlungsziel_tage", 14)))
     ).strftime("%Y-%m-%d")
 
     tarif_hinweis = cfg.get("tarif_hinweise", {}).get(tarif, "")
@@ -548,7 +617,11 @@ def neue_rechnung():
         analog_begruendungen=analog_begruendungen,
     )
 
-    subprocess.Popen(["xdg-open", str(BASE_DIR / docx_datei)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(
+        ["xdg-open", str(BASE_DIR / docx_datei)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
     row = {
         "rechnungsnummer": rechnungsnummer,
@@ -564,7 +637,9 @@ def neue_rechnung():
         "pdf_datei": pdf_datei,
     }
     append_csv(RECHNUNGEN_FILE, list(row.keys()), row)
-    print(f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erfolgreich generiert:")
+    print(
+        f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erfolgreich generiert:"
+    )
     print(f"  - PDF (Archiv):   {pdf_datei}")
     print(f"  - DOCX (Editierbar): {docx_datei}")
 
@@ -576,51 +651,173 @@ def config_bearbeiten():
     bank = cfg.get("bank", {})
     hinweise = cfg.get("tarif_hinweise", {})
 
-    print("\n--- Praxisdaten & Konfiguration bearbeiten (Enter übernimmt bestehenden Wert) ---")
-    praxis["name"] = questionary.text("Praxisname:", default=praxis.get("name", "")).ask().strip()
-    praxis["titel"] = questionary.text("Titel (optional):", default=praxis.get("titel", "")).ask().strip()
-    praxis["inhaber"] = questionary.text("Inhaber/in:", default=praxis.get("inhaber", "")).ask().strip()
-    praxis["berufsbezeichnung"] = questionary.text("Berufsbezeichnung:", default=praxis.get("berufsbezeichnung", "")).ask().strip()
-    praxis["co"] = questionary.text("c/o Zusatz (optional):", default=praxis.get("co", "")).ask().strip()
-    praxis["strasse"] = questionary.text("Straße & Hausnummer:", default=praxis.get("strasse", "")).ask().strip()
-    praxis["plz_ort"] = questionary.text("PLZ & Ort:", default=praxis.get("plz_ort", "")).ask().strip()
-    praxis["telefon"] = questionary.text("Telefon:", default=praxis.get("telefon", "")).ask().strip()
-    praxis["email"] = questionary.text("E-Mail:", default=praxis.get("email", "")).ask().strip()
-    praxis["web"] = questionary.text("Website:", default=praxis.get("web", "")).ask().strip()
-    praxis["steuernummer"] = questionary.text("Steuernummer:", default=praxis.get("steuernummer", "")).ask().strip()
+    print(
+        "\n--- Praxisdaten & Konfiguration bearbeiten (Enter übernimmt bestehenden Wert) ---"
+    )
+    praxis["name"] = (
+        questionary.text("Praxisname:", default=praxis.get("name", "")).ask().strip()
+    )
+    praxis["titel"] = (
+        questionary.text("Titel (optional):", default=praxis.get("titel", ""))
+        .ask()
+        .strip()
+    )
+    praxis["inhaber"] = (
+        questionary.text("Inhaber/in:", default=praxis.get("inhaber", "")).ask().strip()
+    )
+    praxis["berufsbezeichnung"] = (
+        questionary.text(
+            "Berufsbezeichnung:", default=praxis.get("berufsbezeichnung", "")
+        )
+        .ask()
+        .strip()
+    )
+    praxis["co"] = (
+        questionary.text("c/o Zusatz (optional):", default=praxis.get("co", ""))
+        .ask()
+        .strip()
+    )
+    praxis["strasse"] = (
+        questionary.text("Straße & Hausnummer:", default=praxis.get("strasse", ""))
+        .ask()
+        .strip()
+    )
+    praxis["plz"] = (
+        questionary.text("PLZ:", default=praxis.get("plz", ""), validate=nicht_leer)
+        .ask()
+        .strip()
+    )
+    praxis["ort"] = (
+        questionary.text("Ort:", default=praxis.get("ort", ""), validate=nicht_leer)
+        .ask()
+        .strip()
+    )
+    praxis["plz_ort"] = f"{praxis['plz']} {praxis['ort']}".strip()
+    praxis["telefon"] = (
+        questionary.text("Telefon:", default=praxis.get("telefon", "")).ask().strip()
+    )
+    praxis["email"] = (
+        questionary.text("E-Mail:", default=praxis.get("email", "")).ask().strip()
+    )
+    praxis["web"] = (
+        questionary.text("Website:", default=praxis.get("web", "")).ask().strip()
+    )
+    praxis["steuernummer"] = (
+        questionary.text("Steuernummer:", default=praxis.get("steuernummer", ""))
+        .ask()
+        .strip()
+    )
 
     # Design / Personalisierung
-    praxis["logo_pfad"] = questionary.text("Logo-Dateipfad (z. B. assets/logo.png):", default=praxis.get("logo_pfad", "")).ask().strip()
-    praxis["akzentfarbe"] = questionary.text("Akzentfarbe (Hex-Code, z. B. #1a4f7c):", default=praxis.get("akzentfarbe", "#1a4f7c")).ask().strip()
-    praxis["begruessung"] = questionary.text("Begrüßungstext auf der Rechnung:", default=praxis.get("begruessung", "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:")).ask().strip()
-    praxis["schlusstext"] = questionary.text("Schlusstext / Zahlungsaufforderung:", default=praxis.get("schlusstext", "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.")).ask().strip()
+    praxis["logo_pfad"] = (
+        questionary.text(
+            "Logo-Dateipfad (z. B. assets/logo.png):",
+            default=praxis.get("logo_pfad", ""),
+        )
+        .ask()
+        .strip()
+    )
+    praxis["akzentfarbe"] = (
+        questionary.text(
+            "Akzentfarbe (Hex-Code, z. B. #1a4f7c):",
+            default=praxis.get("akzentfarbe", "#1a4f7c"),
+        )
+        .ask()
+        .strip()
+    )
+    praxis["begruessung"] = (
+        questionary.text(
+            "Begrüßungstext auf der Rechnung:",
+            default=praxis.get(
+                "begruessung",
+                "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:",
+            ),
+        )
+        .ask()
+        .strip()
+    )
+    praxis["schlusstext"] = (
+        questionary.text(
+            "Schlusstext / Zahlungsaufforderung:",
+            default=praxis.get(
+                "schlusstext",
+                "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.",
+            ),
+        )
+        .ask()
+        .strip()
+    )
 
     praxis["sitzungshonorar"] = float(
-        questionary.text("Standard-Sitzungshonorar (EUR):", default=f"{float(praxis.get('sitzungshonorar', 125.0)):.2f}").ask().replace(",", ".")
+        questionary.text(
+            "Standard-Sitzungshonorar (EUR):",
+            default=f"{float(praxis.get('sitzungshonorar', 125.0)):.2f}",
+        )
+        .ask()
+        .replace(",", ".")
     )
-    praxis["honorar_leistung"] = questionary.text("Standard-Leistungstext (Honorar):", default=praxis.get("honorar_leistung", "Osteopathische Behandlung")).ask().strip()
+    praxis["honorar_leistung"] = (
+        questionary.text(
+            "Standard-Leistungstext (Honorar):",
+            default=praxis.get("honorar_leistung", "Osteopathische Behandlung"),
+        )
+        .ask()
+        .strip()
+    )
 
-    verbaende_str = questionary.text(
-        "Verbände (kommagetrennt, optional):",
-        default=", ".join(praxis.get("verbaende", [])),
-    ).ask().strip()
+    verbaende_str = (
+        questionary.text(
+            "Verbände (kommagetrennt, optional):",
+            default=", ".join(praxis.get("verbaende", [])),
+        )
+        .ask()
+        .strip()
+    )
     verbaende_list = [v.strip() for v in verbaende_str.split(",") if v.strip()]
-    praxis["qualifikation_hinweis"] = questionary.text(
-        "Qualifikations-/Gleichwertigkeitshinweis (optional):",
-        default=praxis.get("qualifikation_hinweis", ""),
-    ).ask().strip()
+    praxis["qualifikation_hinweis"] = (
+        questionary.text(
+            "Qualifikations-/Gleichwertigkeitshinweis (optional):",
+            default=praxis.get("qualifikation_hinweis", ""),
+        )
+        .ask()
+        .strip()
+    )
 
-    bank["bank_name"] = questionary.text("Bankname:", default=bank.get("bank_name", "")).ask().strip()
+    bank["inhaber"] = (
+        questionary.text(
+            "Kontoinhaber (leer = Praxisinhaber):",
+            default=bank.get("inhaber", praxis.get("inhaber", "")),
+        )
+        .ask()
+        .strip()
+    )
+    bank["bank_name"] = (
+        questionary.text("Bankname:", default=bank.get("bank_name", "")).ask().strip()
+    )
     bank["iban"] = questionary.text("IBAN:", default=bank.get("iban", "")).ask().strip()
     bank["bic"] = questionary.text("BIC:", default=bank.get("bic", "")).ask().strip()
-    bank["zahlungsziel_tage"] = int(questionary.text("Zahlungsziel (Tage):", default=str(bank.get("zahlungsziel_tage", 14))).ask())
-    bank["rechnungs_praefix"] = questionary.text("Rechnungspräfix (leer = aktuelles Jahr):", default=bank.get("rechnungs_praefix", "")).ask().strip()
+    bank["zahlungsziel_tage"] = int(
+        questionary.text(
+            "Zahlungsziel (Tage):", default=str(bank.get("zahlungsziel_tage", 14))
+        ).ask()
+    )
+    bank["rechnungs_praefix"] = (
+        questionary.text(
+            "Rechnungspräfix (leer = aktuelles Jahr):",
+            default=bank.get("rechnungs_praefix", ""),
+        )
+        .ask()
+        .strip()
+    )
 
     def esc(val: str) -> str:
         return str(val).replace("\\", "\\\\").replace('"', '\\"')
 
     verbaende_toml = "[" + ", ".join(f'"{esc(v)}"' for v in verbaende_list) + "]"
-    ust_hinweis = praxis.get("umsatzsteuer_hinweis", "Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung.")
+    ust_hinweis = praxis.get(
+        "umsatzsteuer_hinweis",
+        "Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehandlung.",
+    )
 
     lines = [
         "[system]",
@@ -634,7 +831,8 @@ def config_bearbeiten():
         f'berufsbezeichnung = "{esc(praxis["berufsbezeichnung"])}"',
         f'co = "{esc(praxis["co"])}"',
         f'strasse = "{esc(praxis["strasse"])}"',
-        f'plz_ort = "{esc(praxis["plz_ort"])}"',
+        f'plz = "{esc(praxis["plz"])}"',
+        f'ort = "{esc(praxis["ort"])}"',
         f'telefon = "{esc(praxis["telefon"])}"',
         f'email = "{esc(praxis["email"])}"',
         f'web = "{esc(praxis["web"])}"',
@@ -644,16 +842,17 @@ def config_bearbeiten():
         f'akzentfarbe = "{esc(praxis.get("akzentfarbe", "#1a4f7c"))}"',
         f'begruessung = "{esc(praxis.get("begruessung", ""))}"',
         f'schlusstext = "{esc(praxis.get("schlusstext", ""))}"',
-        f'sitzungshonorar = {praxis["sitzungshonorar"]:.2f}',
+        f"sitzungshonorar = {praxis['sitzungshonorar']:.2f}",
         f'honorar_leistung = "{esc(praxis["honorar_leistung"])}"',
-        f'verbaende = {verbaende_toml}',
+        f"verbaende = {verbaende_toml}",
         f'qualifikation_hinweis = "{esc(praxis["qualifikation_hinweis"])}"',
         "",
         "[bank]",
+        f'inhaber = "{esc(bank.get("inhaber", ""))}"',
         f'bank_name = "{esc(bank["bank_name"])}"',
         f'iban = "{esc(bank["iban"])}"',
         f'bic = "{esc(bank["bic"])}"',
-        f'zahlungsziel_tage = {bank["zahlungsziel_tage"]}',
+        f"zahlungsziel_tage = {bank['zahlungsziel_tage']}",
         f'rechnungs_praefix = "{esc(bank["rechnungs_praefix"])}"',
         "",
         "[tarif_hinweise]",

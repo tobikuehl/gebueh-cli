@@ -10,6 +10,7 @@ REQUIRED_FILES=(
     ".core/dialogs.py"
     ".core/gebueh.py"
     ".core/gebueh_1985.json"
+    ".core/honorare.py"
     ".core/rechnung.py"
     ".core/reports.py"
     ".core/storage.py"

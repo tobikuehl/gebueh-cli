@@ -1,29 +1,45 @@
 import csv
-import json
-import tempfile
-from datetime import datetime, timedelta
-from pathlib import Path
+import importlib.util
 import sys
+import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
 
 # Mock questionary falls es im Test-Runner fehlt
-try:
-    import questionary
-except ImportError:
-    sys.modules["questionary"] = MagicMock()
+from datetime import datetime, timedelta
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+for optional_mod in ("jinja2", "questionary", "qrcode", "weasyprint"):
+    if importlib.util.find_spec(optional_mod) is None:
+        sys.modules[optional_mod] = MagicMock()
+
+if importlib.util.find_spec("docx") is None:
+    for mod_name in (
+        "docx",
+        "docx.enum",
+        "docx.enum.text",
+        "docx.oxml",
+        "docx.oxml.ns",
+        "docx.shared",
+    ):
+        sys.modules[mod_name] = MagicMock()
 
 # Ordner .core zum Python-Pfad hinzufügen
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / ".core"))
 
+from dialogs import erzeuge_girocode_png_bytes
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen
-from storage import append_csv, naechste_rechnungsnummer, ueberfaellige_rechnungen
+from storage import (
+    append_csv,
+    load_config,
+    naechste_rechnungsnummer,
+    ueberfaellige_rechnungen,
+)
 
 
 class TestHonorarAuswahl(unittest.TestCase):
-
     def setUp(self):
         self.choice_patcher = patch(
             "honorare.questionary.Choice",
@@ -120,6 +136,19 @@ class TestHonorarAuswahl(unittest.TestCase):
 
 
 class TestGebuehCLI(unittest.TestCase):
+    def test_load_config_migriert_alte_praxis_plz_ort_angabe(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.toml"
+            config_file.write_text(
+                '[praxis]\nstrasse = "Musterstraße 12"\nplz_ort = "12345 Berlin"\n',
+                encoding="utf-8",
+            )
+            with patch("storage.CONFIG_FILE", config_file):
+                cfg = load_config()
+            praxis = cfg["praxis"]
+            self.assertEqual(praxis["plz"], "12345")
+            self.assertEqual(praxis["ort"], "Berlin")
+            self.assertEqual(praxis["plz_ort"], "12345 Berlin")
 
     def test_append_csv_erweitert_bestehende_spalten_ohne_datenverlust(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -148,8 +177,20 @@ class TestGebuehCLI(unittest.TestCase):
     def test_naechste_rechnungsnummer(self):
         """Prüft die Fortlauf-Generierung von Rechnungsnummern."""
         test_csv_content = [
-            {"rechnungsnummer": "2026-0001", "rechnungsdatum": "2026-01-01", "patient_id": "P001", "gesamtbetrag": "100.00", "status": "bezahlt"},
-            {"rechnungsnummer": "2026-0005", "rechnungsdatum": "2026-01-05", "patient_id": "P002", "gesamtbetrag": "50.00", "status": "offen"},
+            {
+                "rechnungsnummer": "2026-0001",
+                "rechnungsdatum": "2026-01-01",
+                "patient_id": "P001",
+                "gesamtbetrag": "100.00",
+                "status": "bezahlt",
+            },
+            {
+                "rechnungsnummer": "2026-0005",
+                "rechnungsdatum": "2026-01-05",
+                "patient_id": "P002",
+                "gesamtbetrag": "50.00",
+                "status": "offen",
+            },
         ]
         with patch("storage.load_csv", return_value=test_csv_content):
             self.assertEqual(naechste_rechnungsnummer("2026-"), "2026-0006")
@@ -158,13 +199,33 @@ class TestGebuehCLI(unittest.TestCase):
     def test_plausibilitaet_ausschluss_gleicher_tag(self):
         """Prüft, ob gegenseitige Ausschluss-Ziffern am selben Tag gewarnt werden."""
         katalog = {
-            "1": {"beschreibung": "Untersuchung", "max": 25.0, "ausschluss_gleicher_tag": ["2"]},
-            "2": {"beschreibung": "Sonderleistung", "max": 30.0, "ausschluss_gleicher_tag": []},
+            "1": {
+                "beschreibung": "Untersuchung",
+                "max": 25.0,
+                "ausschluss_gleicher_tag": ["2"],
+            },
+            "2": {
+                "beschreibung": "Sonderleistung",
+                "max": 30.0,
+                "ausschluss_gleicher_tag": [],
+            },
         }
 
         positionen = [
-            {"tag": "2026-02-01", "code": "1", "basis_code": "1", "betrag": 20.0, "begruendung": ""},
-            {"tag": "2026-02-01", "code": "2", "basis_code": "2", "betrag": 25.0, "begruendung": ""},
+            {
+                "tag": "2026-02-01",
+                "code": "1",
+                "basis_code": "1",
+                "betrag": 20.0,
+                "begruendung": "",
+            },
+            {
+                "tag": "2026-02-01",
+                "code": "2",
+                "basis_code": "2",
+                "betrag": 25.0,
+                "begruendung": "",
+            },
         ]
 
         with patch("gebueh.load_csv", return_value=[]):
@@ -179,7 +240,13 @@ class TestGebuehCLI(unittest.TestCase):
         }
 
         positionen = [
-            {"tag": "2026-02-01", "code": "1", "basis_code": "1", "betrag": 25.0, "begruendung": ""},
+            {
+                "tag": "2026-02-01",
+                "code": "1",
+                "basis_code": "1",
+                "betrag": 25.0,
+                "begruendung": "",
+            },
         ]
 
         with patch("gebueh.load_csv", return_value=[]):
@@ -190,33 +257,116 @@ class TestGebuehCLI(unittest.TestCase):
     def test_plausibilitaet_ausschluss_alle_anderen(self):
         """Prüft den Ausschluss von allen anderen Ziffern am selben Tag."""
         katalog = {
-            "10": {"beschreibung": "Erstanamnese", "max": 80.0, "ausschluss_alle_anderen": True},
+            "10": {
+                "beschreibung": "Erstanamnese",
+                "max": 80.0,
+                "ausschluss_alle_anderen": True,
+            },
             "1": {"beschreibung": "Untersuchung", "max": 20.0},
         }
 
         positionen = [
-            {"tag": "2026-02-01", "code": "10", "basis_code": "10", "betrag": 80.0, "begruendung": ""},
-            {"tag": "2026-02-01", "code": "1", "basis_code": "1", "betrag": 20.0, "begruendung": ""},
+            {
+                "tag": "2026-02-01",
+                "code": "10",
+                "basis_code": "10",
+                "betrag": 80.0,
+                "begruendung": "",
+            },
+            {
+                "tag": "2026-02-01",
+                "code": "1",
+                "basis_code": "1",
+                "betrag": 20.0,
+                "begruendung": "",
+            },
         ]
 
         with patch("gebueh.load_csv", return_value=[]):
             warnungen = plausibilitaetspruefung("P001", positionen, katalog, "gebueh")
-            self.assertTrue(any("Nicht neben anderen Leistungen am selben Tag" in w for w in warnungen))
+            self.assertTrue(
+                any(
+                    "Nicht neben anderen Leistungen am selben Tag" in w
+                    for w in warnungen
+                )
+            )
 
     def test_ueberfaellige_rechnungen(self):
         """Prüft die Erkennung überfälliger Rechnungen."""
         vor_20_tagen = (datetime.now() - timedelta(days=20)).strftime("%Y-%m-%d")
         rechnungen_mock = [
-            {"rechnungsnummer": "2026-0001", "rechnungsdatum": vor_20_tagen, "patient_id": "P001", "gesamtbetrag": "100.00", "status": "offen"},
-            {"rechnungsnummer": "2026-0002", "rechnungsdatum": vor_20_tagen, "patient_id": "P002", "gesamtbetrag": "50.00", "status": "bezahlt"},
+            {
+                "rechnungsnummer": "2026-0001",
+                "rechnungsdatum": vor_20_tagen,
+                "patient_id": "P001",
+                "gesamtbetrag": "100.00",
+                "status": "offen",
+            },
+            {
+                "rechnungsnummer": "2026-0002",
+                "rechnungsdatum": vor_20_tagen,
+                "patient_id": "P002",
+                "gesamtbetrag": "50.00",
+                "status": "bezahlt",
+            },
         ]
 
-        with patch("storage.load_csv", return_value=rechnungen_mock), \
-             patch("storage.load_config", return_value={"bank": {"zahlungsziel_tage": 14}}):
+        with (
+            patch("storage.load_csv", return_value=rechnungen_mock),
+            patch(
+                "storage.load_config", return_value={"bank": {"zahlungsziel_tage": 14}}
+            ),
+        ):
             ueberfaellig = ueberfaellige_rechnungen()
             self.assertEqual(len(ueberfaellig), 1)
             self.assertEqual(ueberfaellig[0]["rechnungsnummer"], "2026-0001")
             self.assertEqual(ueberfaellig[0]["tage_ueberfaellig"], 6)
+
+
+class TestGiroCode(unittest.TestCase):
+    def test_girocode_empfaenger_fallback_nutzt_praxis_statt_bankname(self):
+        """Prüft, dass beim GiroCode niemals der Bankname als Empfänger verwendet wird."""
+        bank_ohne_inhaber = {
+            "bank_name": "Musterbank",
+            "iban": "DE89 3704 0044 0532 0130 00",
+            "bic": "COBADEFFXXX",
+        }
+        praxis = {
+            "name": "Praxis für Naturheilkunde",
+            "inhaber": "Mara Mustermann",
+        }
+
+        with patch("dialogs.qrcode.QRCode") as mock_qr_cls:
+            mock_qr = mock_qr_cls.return_value
+            mock_qr.make_image.return_value.save.side_effect = (
+                lambda buf, format: buf.write(b"PNGDATA")
+            )
+
+            # 1. Fallback auf praxis.inhaber (wenn bank.inhaber fehlt)
+            result = erzeuge_girocode_png_bytes(
+                bank_ohne_inhaber, "2026-0001", 125.50, praxis
+            )
+            self.assertEqual(result, b"PNGDATA")
+            epc_1 = mock_qr.add_data.call_args[0][0]
+            self.assertIn("\nMara Mustermann\n", epc_1)
+            self.assertNotIn("Musterbank", epc_1)
+            self.assertIn("\nDE89370400440532013000\n", epc_1)
+            self.assertIn("\nEUR125.50\n", epc_1)
+
+            # 2. Fallback auf praxis.name (wenn auch praxis.inhaber fehlt)
+            erzeuge_girocode_png_bytes(
+                bank_ohne_inhaber, "2026-0002", 80.00, {"name": "Naturheilpraxis"}
+            )
+            epc_2 = mock_qr.add_data.call_args[0][0]
+            self.assertIn("\nNaturheilpraxis\n", epc_2)
+
+            # 3. Expliziter bank.inhaber hat Vorrang
+            bank_mit_inhaber = {**bank_ohne_inhaber, "inhaber": "Praxis GbR"}
+            erzeuge_girocode_png_bytes(
+                bank_mit_inhaber, "2026-0003", 50.00, praxis
+            )
+            epc_3 = mock_qr.add_data.call_args[0][0]
+            self.assertIn("\nPraxis GbR\n", epc_3)
 
 
 if __name__ == "__main__":

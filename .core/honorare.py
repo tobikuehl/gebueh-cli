@@ -8,7 +8,11 @@ def honorar_validieren(text: str):
         betrag = float(text.replace(",", "."))
     except (AttributeError, ValueError):
         return "Bitte einen gültigen Betrag eingeben (z. B. 125,00)."
-    return True if math.isfinite(betrag) and betrag > 0 else "Das Honorar muss größer als 0 sein."
+    return (
+        True
+        if math.isfinite(betrag) and betrag > 0
+        else "Das Honorar muss größer als 0 sein."
+    )
 
 
 def honorar_optional_validieren(text: str):

@@ -19,7 +19,18 @@ FULL_FILE = CORE_DIR / "gebueh_1985.json"
 
 def load_config() -> dict:
     with open(CONFIG_FILE, "rb") as f:
-        return tomllib.load(f)
+        cfg = tomllib.load(f)
+
+    praxis = cfg.setdefault("praxis", {})
+    if "plz" not in praxis or "ort" not in praxis:
+        plz_ort = praxis.get("plz_ort", "").strip()
+        teile = plz_ort.split(maxsplit=1)
+        praxis.setdefault("plz", teile[0] if teile else "")
+        praxis.setdefault("ort", teile[1] if len(teile) > 1 else "")
+    plz = praxis.get("plz", "").strip()
+    ort = praxis.get("ort", "").strip()
+    praxis["plz_ort"] = f"{plz} {ort}".strip()
+    return cfg
 
 
 def load_json(path: Path):
@@ -80,7 +91,7 @@ def naechste_rechnungsnummer(praefix: str) -> str:
     for r in rechnungen:
         nr_str = r.get("rechnungsnummer", "")
         if nr_str.startswith(praefix):
-            suffix = nr_str[len(praefix):]
+            suffix = nr_str[len(praefix) :]
             if suffix.isdigit():
                 max_nr = max(max_nr, int(suffix))
     return f"{praefix}{max_nr + 1:04d}"
@@ -94,7 +105,7 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
         for sec in ("system", "praxis", "bank", "tarif_hinweise"):
             if sec not in cfg:
                 fehler.append(f"config.toml: Sektion [{sec}] fehlt.")
-    except Exception as e:
+    except (tomllib.TOMLDecodeError, OSError) as e:
         fehler.append(f"config.toml Syntaxfehler: {e}")
 
     try:
@@ -104,8 +115,10 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
         else:
             for code, info in core["ziffern"].items():
                 if "beschreibung" not in info or "max" not in info:
-                    fehler.append(f"data/gebueh_core.json: Ziffer '{code}' fehlen 'beschreibung' oder 'max'.")
-    except Exception as e:
+                    fehler.append(
+                        f"data/gebueh_core.json: Ziffer '{code}' fehlen 'beschreibung' oder 'max'."
+                    )
+    except (json.JSONDecodeError, OSError) as e:
         fehler.append(f"data/gebueh_core.json Syntaxfehler: {e}")
 
     try:
@@ -116,13 +129,27 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
             for idx, item in enumerate(analog):
                 for key in ("code", "analog_zu", "beschreibung", "betrag"):
                     if key not in item:
-                        fehler.append(f"data/gebueh_analog.json: Eintrag #{idx + 1} fehlt Feld '{key}'.")
-    except Exception as e:
+                        fehler.append(
+                            f"data/gebueh_analog.json: Eintrag #{idx + 1} fehlt Feld '{key}'."
+                        )
+    except (json.JSONDecodeError, OSError) as e:
         fehler.append(f"data/gebueh_analog.json Syntaxfehler: {e}")
 
     csv_checks = [
-        (PATIENTEN_FILE, {"id", "vorname", "nachname", "strasse", "plz", "ort", "tarif"}),
-        (RECHNUNGEN_FILE, {"rechnungsnummer", "rechnungsdatum", "patient_id", "gesamtbetrag", "status"}),
+        (
+            PATIENTEN_FILE,
+            {"id", "vorname", "nachname", "strasse", "plz", "ort", "tarif"},
+        ),
+        (
+            RECHNUNGEN_FILE,
+            {
+                "rechnungsnummer",
+                "rechnungsdatum",
+                "patient_id",
+                "gesamtbetrag",
+                "status",
+            },
+        ),
     ]
     for path, req_cols in csv_checks:
         try:
@@ -131,8 +158,10 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
                 headers = set(reader.fieldnames or [])
                 fehlend = req_cols - headers
                 if fehlend:
-                    fehler.append(f"{path.name}: Fehlende Spalten {sorted(fehlend)} (Trennzeichen ';' beachten!).")
-        except Exception as e:
+                    fehler.append(
+                        f"{path.name}: Fehlende Spalten {sorted(fehlend)} (Trennzeichen ';' beachten!)."
+                    )
+        except (OSError, UnicodeDecodeError, csv.Error) as e:
             fehler.append(f"{path.name} Lesefehler: {e}")
 
     if fehler:

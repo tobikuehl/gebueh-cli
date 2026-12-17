@@ -241,7 +241,7 @@
         <div class="praxis-info">
           {% if praxis.inhaber %}<strong>{{ praxis.inhaber }}</strong>{% if praxis.titel %}, {{ praxis.titel }}{% endif %}<br>{% endif %}
           {% if praxis.berufsbezeichnung %}{{ praxis.berufsbezeichnung }}<br>{% endif %}
-          {{ praxis.strasse }} · {{ praxis.plz_ort }}<br>
+          {{ praxis.strasse }} · {{ praxis.plz }} {{ praxis.ort }}<br>
           {% if praxis.telefon %}Tel: {{ praxis.telefon }}{% endif %}
           {% if praxis.email %} · E-Mail: {{ praxis.email }}{% endif %}
         </div>
@@ -259,7 +259,7 @@
     <tr>
       <td class="empfaenger-box">
         <div class="absender-zeile">
-          {{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz_ort }}
+          {{ praxis.name }} · {{ praxis.strasse }} · {{ praxis.plz }} {{ praxis.ort }}
         </div>
         <div>
           {% if patient.anrede %}{{ patient.anrede }} {% endif %}{% if patient.titel %}{{ patient.titel }} {% endif %}{{ patient.vorname }} {{ patient.nachname }}<br>
@@ -350,7 +350,7 @@
       <tr>
         <td class="bank-details">
           <strong style="color: {{ praxis.akzentfarbe if praxis.akzentfarbe else '#1a4f7c' }};">Zahlungsverbindung (SEPA)</strong><br>
-          Empfänger: <strong>{{ bank.inhaber if bank.inhaber else (bank.bank_name if bank.bank_name else praxis.inhaber) }}</strong><br>
+          Empfänger: <strong>{{ bank.inhaber if bank.inhaber else (praxis.inhaber if praxis.inhaber else praxis.name) }}</strong><br>
           Bank: {{ bank.bank_name }} · IBAN: <strong>{{ bank.iban }}</strong> · BIC: {{ bank.bic }}<br>
           Verwendungszweck: <strong>{{ rechnungsnummer }}</strong>
         </td>

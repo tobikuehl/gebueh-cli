@@ -1,10 +1,13 @@
 import csv
+import os
 import subprocess
+import tempfile
 import zipfile
 from datetime import datetime, timedelta
+from pathlib import Path
+
 import questionary
 from jinja2 import Environment, FileSystemLoader
-from weasyprint import HTML
 from storage import (
     BASE_DIR,
     CORE_DIR,
@@ -14,6 +17,7 @@ from storage import (
     load_csv,
     ueberfaellige_rechnungen,
 )
+from weasyprint import HTML
 
 
 def rechnungen_anzeigen():
@@ -21,7 +25,9 @@ def rechnungen_anzeigen():
     if not rechnungen:
         print("Noch keine Rechnungen vorhanden.")
         return
-    print(f"\n{'Nr.':<12} {'Datum':<12} {'Patient':<22} {'Tarif':<8} {'Summe':>9} {'Status':<10}")
+    print(
+        f"\n{'Nr.':<12} {'Datum':<12} {'Patient':<22} {'Tarif':<8} {'Summe':>9} {'Status':<10}"
+    )
     print("-" * 78)
     for r in rechnungen:
         print(
@@ -44,7 +50,9 @@ def status_aendern():
     if not wahl:
         return
     nr = wahl.split(" | ")[0]
-    neuer_status = questionary.select("Neuer Status:", choices=["bezahlt", "offen", "storniert"]).ask()
+    neuer_status = questionary.select(
+        "Neuer Status:", choices=["bezahlt", "offen", "storniert"]
+    ).ask()
     if not neuer_status:
         return
 
@@ -52,10 +60,22 @@ def status_aendern():
         if r["rechnungsnummer"] == nr:
             r["status"] = neuer_status
 
-    with open(RECHNUNGEN_FILE, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rechnungen[0].keys()), delimiter=";")
-        writer.writeheader()
-        writer.writerows(rechnungen)
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", newline="", dir=RECHNUNGEN_FILE.parent, delete=False
+        ) as f:
+            temp_path = Path(f.name)
+            writer = csv.DictWriter(
+                f, fieldnames=list(rechnungen[0].keys()), delimiter=";"
+            )
+            writer.writeheader()
+            writer.writerows(rechnungen)
+        os.replace(temp_path, RECHNUNGEN_FILE)
+    except Exception:
+        if temp_path and temp_path.exists():
+            temp_path.unlink()
+        raise
     print(f"✔ Status von {nr} auf '{neuer_status}' gesetzt.")
 
 
@@ -71,17 +91,24 @@ def zahlungserinnerung_pruefen():
             f"(fällig seit {r['faellig_datum']}, +{r['tage_ueberfaellig']} Tage)"
         )
 
-    if not questionary.confirm("Zahlungserinnerung (PDF) für eine dieser Rechnungen erstellen?", default=False).ask():
+    if not questionary.confirm(
+        "Zahlungserinnerung (PDF) für eine dieser Rechnungen erstellen?", default=False
+    ).ask():
         return
 
-    choices = [f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} €" for r in offene]
+    choices = [
+        f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} €"
+        for r in offene
+    ]
     wahl = questionary.select("Für welche Rechnung?", choices=choices).ask()
     if not wahl:
         return
 
     nr = wahl.split(" | ")[0]
     r = next(item for item in offene if item["rechnungsnummer"] == nr)
-    patient = next((p for p in load_csv(PATIENTEN_FILE) if p["id"] == r["patient_id"]), None)
+    patient = next(
+        (p for p in load_csv(PATIENTEN_FILE) if p["id"] == r["patient_id"]), None
+    )
     if not patient:
         print("✖ Patientendaten nicht gefunden.")
         return
@@ -104,17 +131,23 @@ def zahlungserinnerung_pruefen():
         diagnose=f"Zahlungserinnerung zur Rechnung {nr} vom {r['rechnungsdatum']} ({r['diagnose']})",
         tarif=r["tarif"],
         tarif_hinweis="Sollte sich Ihre Zahlung mit diesem Schreiben gekreuzt haben, betrachten Sie diese Erinnerung bitte als gegenstandslos.",
-        positionen=[{
-            "tag": r["rechnungsdatum"],
-            "code": nr,
-            "beschreibung": f"Offener Rechnungsbetrag aus Liquidation {nr}",
-            "betrag": float(r["gesamtbetrag"]),
-        }],
+        positionen=[
+            {
+                "tag": r["rechnungsdatum"],
+                "code": nr,
+                "beschreibung": f"Offener Rechnungsbetrag aus Liquidation {nr}",
+                "betrag": float(r["gesamtbetrag"]),
+            }
+        ],
         gesamtbetrag=float(r["gesamtbetrag"]),
         analog_begruendungen=[],
     )
     HTML(string=html_out, base_url=str(BASE_DIR)).write_pdf(BASE_DIR / pdf_datei)
-    subprocess.Popen(["xdg-open", str(BASE_DIR / pdf_datei)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(
+        ["xdg-open", str(BASE_DIR / pdf_datei)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     print(f"✔ Zahlungserinnerung erstellt: {pdf_datei}")
 
 
@@ -124,12 +157,24 @@ def steuer_export():
         print("Keine Rechnungen vorhanden.")
         return
 
-    jahre = sorted({r["rechnungsdatum"][:4] for r in rechnungen if len(r.get("rechnungsdatum", "")) >= 4}, reverse=True)
+    jahre = sorted(
+        {
+            r["rechnungsdatum"][:4]
+            for r in rechnungen
+            if len(r.get("rechnungsdatum", "")) >= 4
+        },
+        reverse=True,
+    )
     jahr = questionary.select("Steuerjahr auswählen:", choices=jahre).ask()
     if not jahr:
         return
 
-    gefiltert = [r for r in rechnungen if r.get("rechnungsdatum", "").startswith(jahr) and r.get("status") != "storniert"]
+    gefiltert = [
+        r
+        for r in rechnungen
+        if r.get("rechnungsdatum", "").startswith(jahr)
+        and r.get("status") != "storniert"
+    ]
     if not gefiltert:
         print(f"Keine aktiven Rechnungen für {jahr} gefunden.")
         return

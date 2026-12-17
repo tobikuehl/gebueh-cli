@@ -2,6 +2,7 @@
 import argparse
 import sys
 from pathlib import Path
+
 import questionary
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,7 +22,17 @@ def main():
     parser = argparse.ArgumentParser(description="GebüH-CLI Rechnungsstellung")
     parser.add_argument(
         "--action",
-        choices=["neu", "status", "analog", "liste", "patient", "core", "config", "check", "export"],
+        choices=[
+            "neu",
+            "status",
+            "analog",
+            "liste",
+            "patient",
+            "core",
+            "config",
+            "check",
+            "export",
+        ],
     )
     args = parser.parse_args()
 
@@ -49,13 +60,23 @@ def main():
             "GebüH-CLI – Hauptmenü:",
             choices=[
                 questionary.Choice("Neue Rechnung erstellen", value="neu"),
-                questionary.Choice("Rechnungsstatus ändern (bezahlt/offen)", value="status"),
+                questionary.Choice(
+                    "Rechnungsstatus ändern (bezahlt/offen)", value="status"
+                ),
                 questionary.Choice("Rechnungsverzeichnis anzeigen", value="liste"),
-                questionary.Choice("Steuer-Export erstellen (CSV + ZIP)", value="export"),
+                questionary.Choice(
+                    "Steuer-Export erstellen (CSV + ZIP)", value="export"
+                ),
                 questionary.Choice("Neuen Patienten anlegen", value="patient"),
-                questionary.Choice("Neue Analogziffer / Beihilfesatz anlegen", value="analog"),
-                questionary.Choice("Kernkatalog bearbeiten (gebueh_core.json)", value="core"),
-                questionary.Choice("Praxisdaten bearbeiten (config.toml)", value="config"),
+                questionary.Choice(
+                    "Neue Analogziffer / Beihilfesatz anlegen", value="analog"
+                ),
+                questionary.Choice(
+                    "Kernkatalog bearbeiten (gebueh_core.json)", value="core"
+                ),
+                questionary.Choice(
+                    "Praxisdaten bearbeiten (config.toml)", value="config"
+                ),
                 questionary.Choice("Syntax aller Dateien prüfen", value="check"),
                 questionary.Choice("Beenden", value="exit"),
             ],

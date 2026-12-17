@@ -9,7 +9,8 @@ inhaber = "Mara Mustermann"
 berufsbezeichnung = "Heilpraktiker · Osteopath"
 co = ""
 strasse = "Musterstraße 12"
-plz_ort = "12345 Berlin"
+plz = "12345"
+ort = "Berlin"
 telefon = "030 1234567"
 email = "praxis@example.de"
 web = "www.example.de"
@@ -18,15 +19,16 @@ umsatzsteuer_hinweis = "Gemäß § 4 Nr. 14 UStG umsatzsteuerbefreite Heilbehand
 sitzungshonorar = 125.00
 honorar_leistung = "Osteopathische Behandlung"
 logo_pfad = "assets/logo.png"       # Relativer Pfad zum Logo
-akzentfarbe = "#1a4f7c"             # Hex-Farbcode für Headers & Linien
+akzentfarbe = "#1F6E68"             # Hex-Farbcode für Headers & Linien
 begruessung = "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:"
-schlusstext = "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum."
+schlusstext = "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.\nHerzliche Grüße"
 
 # Optional für GKV-Satzungsleistungen (leer lassen, falls nicht benötigt)
 verbaende = ["Verband der Osteopathen Deutschland e.V. (VOD)", "Bund Deutscher Heilpraktiker e.V. (BDH)"]
-qualifikation_hinweis = "Abgeschlossene osteopathische Ausbildung gemäß den Kriterien der Bundesarbeitsgemeinschaft Osteopathie (BAO) / Gleichwertigkeitsprüfung."
+qualifikation_hinweis = "Abgeschlossene osteopathische Ausbildung gemäß den Kriterien der Bundesarbeitsgemeinschaft Osteopathie (BAO)."
 
 [bank]
+inhaber = "Mara Mustermann"
 bank_name = "Musterbank"
 iban = "DE89370400440532013000"
 bic = "COBADEFFXXX"

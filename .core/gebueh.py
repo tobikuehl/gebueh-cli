@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+
 import questionary
 from storage import (
     ANALOG_FILE,
@@ -11,7 +12,9 @@ from storage import (
 )
 
 
-def plausibilitaetspruefung(patient_id: str, positionen: list[dict], katalog: dict, tarif: str) -> list[str]:
+def plausibilitaetspruefung(
+    patient_id: str, positionen: list[dict], katalog: dict, tarif: str
+) -> list[str]:
     warnungen = []
     nach_tag: dict[str, list[dict]] = {}
     for pos in positionen:
@@ -24,10 +27,14 @@ def plausibilitaetspruefung(patient_id: str, positionen: list[dict], katalog: di
             if not z_info:
                 continue
             if z_info.get("ausschluss_alle_anderen") and len(codes_am_tag) > 1:
-                warnungen.append(f"[{tag}] Ziffer {p['code']}: Nicht neben anderen Leistungen am selben Tag.")
+                warnungen.append(
+                    f"[{tag}] Ziffer {p['code']}: Nicht neben anderen Leistungen am selben Tag."
+                )
             for verboten in z_info.get("ausschluss_gleicher_tag", []):
                 if verboten in codes_am_tag:
-                    warnungen.append(f"[{tag}] Ziffer {p['code']} schließt Ziffer {verboten} am selben Tag aus.")
+                    warnungen.append(
+                        f"[{tag}] Ziffer {p['code']} schließt Ziffer {verboten} am selben Tag aus."
+                    )
             if tarif == "gebueh" and p["betrag"] > z_info["max"]:
                 warnungen.append(
                     f"[{tag}] Ziffer {p['code']}: {p['betrag']:.2f} € überschreitet GebüH-Höchstsatz ({z_info['max']:.2f} €)."
@@ -40,17 +47,26 @@ def plausibilitaetspruefung(patient_id: str, positionen: list[dict], katalog: di
         if r.get("patient_id") == patient_id:
             try:
                 if datetime.strptime(r["rechnungsdatum"], "%Y-%m-%d") >= grenze:
-                    fruehere_ziffern.extend([z.strip() for z in r.get("ziffern", "").split(",")])
+                    fruehere_ziffern.extend(
+                        [z.strip() for z in r.get("ziffern", "").split(",")]
+                    )
             except ValueError:
                 pass
 
     alle_neuen_basis = [p["basis_code"] for p in positionen]
     for code in set(alle_neuen_basis):
         z_info = katalog.get(code)
-        if z_info and z_info.get("max_pro_fall") == 1:
-            if fruehere_ziffern.count(code) + alle_neuen_basis.count(code) > 1:
-                warnungen.append(f"Ziffer {code}: Maximal 1x im Behandlungs-/Krankheitsfall (6 Monate) zulässig.")
+        if (
+            z_info
+            and z_info.get("max_pro_fall") == 1
+            and fruehere_ziffern.count(code) + alle_neuen_basis.count(code) > 1
+        ):
+            warnungen.append(
+                f"Ziffer {code}: Maximal 1x im Behandlungs-/Krankheitsfall (6 Monate) zulässig."
+            )
+
     return warnungen
+
 
 
 def analogziffer_anlegen():
@@ -59,7 +75,13 @@ def analogziffer_anlegen():
 
     existing_codes = {a["code"] for a in analog_liste}
     default_code = f"A{len(analog_liste) + 1}"
-    code = questionary.text("Kürzel der Analogziffer (z. B. A3 oder 34.1-BH):", default=default_code).ask().strip()
+    code = (
+        questionary.text(
+            "Kürzel der Analogziffer (z. B. A3 oder 34.1-BH):", default=default_code
+        )
+        .ask()
+        .strip()
+    )
     if not code or code in existing_codes:
         print(f"✖ Code '{code}' ungültig oder existiert bereits.")
         return
@@ -89,27 +111,41 @@ def analogziffer_anlegen():
     basis_info = full_katalog[analog_zu]
     default_betrag = f"{basis_info['max']:.2f}"
 
-    beschreibung = questionary.text(
-        "Leistungsbeschreibung auf der Rechnung:",
-        default="" if ist_analog else basis_info["beschreibung"],
-    ).ask().strip()
-    betrag = float(questionary.text("Betrag in EUR:", default=default_betrag).ask().replace(",", "."))
+    beschreibung = (
+        questionary.text(
+            "Leistungsbeschreibung auf der Rechnung:",
+            default="" if ist_analog else basis_info["beschreibung"],
+        )
+        .ask()
+        .strip()
+    )
+    betrag = float(
+        questionary.text("Betrag in EUR:", default=default_betrag)
+        .ask()
+        .replace(",", ".")
+    )
 
     begruendung = ""
     if ist_analog:
-        begruendung = questionary.text(
-            "Begründung (erscheint als Fußnote):",
-            default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
-        ).ask().strip()
+        begruendung = (
+            questionary.text(
+                "Begründung (erscheint als Fußnote):",
+                default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
+            )
+            .ask()
+            .strip()
+        )
 
-    analog_liste.append({
-        "code": code,
-        "analog_zu": analog_zu,
-        "ist_analog": ist_analog,
-        "beschreibung": beschreibung,
-        "betrag": betrag,
-        "begruendung": begruendung,
-    })
+    analog_liste.append(
+        {
+            "code": code,
+            "analog_zu": analog_zu,
+            "ist_analog": ist_analog,
+            "beschreibung": beschreibung,
+            "betrag": betrag,
+            "begruendung": begruendung,
+        }
+    )
     save_json(ANALOG_FILE, analog_liste)
     print(f"✔ Eintrag '{code}' (Basis {analog_zu}) in {ANALOG_FILE.name} gespeichert.")
 
@@ -117,10 +153,18 @@ def analogziffer_anlegen():
 def core_katalog_editor():
     full_data = load_json(FULL_FILE)
     full_ziffern = full_data["ziffern"]
-    core_data = load_json(CORE_FILE) if CORE_FILE.exists() else {
-        "meta": {"titel": "GebüH 1985 – Kernkatalog", "waehrung": "EUR", "version": "1985-core"},
-        "ziffern": {},
-    }
+    core_data = (
+        load_json(CORE_FILE)
+        if CORE_FILE.exists()
+        else {
+            "meta": {
+                "titel": "GebüH 1985 – Kernkatalog",
+                "waehrung": "EUR",
+                "version": "1985-core",
+            },
+            "ziffern": {},
+        }
+    )
     aktuelle_codes = set(core_data.get("ziffern", {}).keys())
 
     choices = [
