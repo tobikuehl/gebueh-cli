@@ -1,5 +1,6 @@
 import csv
 import json
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 import sys
@@ -17,10 +18,132 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / ".core"))
 
 from gebueh import plausibilitaetspruefung
-from storage import naechste_rechnungsnummer, ueberfaellige_rechnungen
+from honorare import honorar_betrag_waehlen
+from storage import append_csv, naechste_rechnungsnummer, ueberfaellige_rechnungen
+
+
+class TestHonorarAuswahl(unittest.TestCase):
+
+    def setUp(self):
+        self.choice_patcher = patch(
+            "honorare.questionary.Choice",
+            side_effect=lambda title, value: {"title": title, "value": value},
+        )
+        self.choice_patcher.start()
+        self.addCleanup(self.choice_patcher.stop)
+
+    def test_patientenhonorar_wird_mit_dezimalkomma_uebernommen(self):
+        with patch("honorare.questionary.select") as select:
+            select.return_value.ask.return_value = "patient"
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": "149,50"},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertEqual(betrag, 149.50)
+        choices = select.call_args.kwargs["choices"]
+        self.assertEqual(choices[0]["title"], "Patientenhonorar (149.50 €)")
+
+    def test_leeres_patientenhonorar_verwendet_standardhonorar(self):
+        with patch("honorare.questionary.select") as select:
+            select.return_value.ask.return_value = "patient"
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": ""},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertEqual(betrag, 125.00)
+        choices = select.call_args.kwargs["choices"]
+        self.assertEqual(choices[0]["title"], "Patientenhonorar (125.00 €)")
+
+    def test_standardhonorar_kann_trotz_patientenhonorar_gewaehlt_werden(self):
+        with patch("honorare.questionary.select") as select:
+            select.return_value.ask.return_value = "standard"
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": "149.50"},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertEqual(betrag, 125.00)
+
+    def test_einmaliges_sonderhonorar_akzeptiert_dezimalkomma(self):
+        with (
+            patch("honorare.questionary.select") as select,
+            patch("honorare.questionary.text") as text,
+        ):
+            select.return_value.ask.return_value = "einmalig"
+            text.return_value.ask.return_value = "175,25"
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": "149.50"},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertEqual(betrag, 175.25)
+        validator = text.call_args.kwargs["validate"]
+        self.assertTrue(validator("99,50"))
+        self.assertNotEqual(validator("0"), True)
+        self.assertNotEqual(validator("ungültig"), True)
+
+    def test_abbruch_der_honorarauswahl_bricht_ohne_betragseingabe_ab(self):
+        with (
+            patch("honorare.questionary.select") as select,
+            patch("honorare.questionary.text") as text,
+        ):
+            select.return_value.ask.return_value = None
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": ""},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertIsNone(betrag)
+        text.assert_not_called()
+
+    def test_abbruch_der_sonderhonorareingabe_bricht_ab(self):
+        with (
+            patch("honorare.questionary.select") as select,
+            patch("honorare.questionary.text") as text,
+        ):
+            select.return_value.ask.return_value = "einmalig"
+            text.return_value.ask.return_value = None
+
+            betrag = honorar_betrag_waehlen(
+                {"patientenhonorar": ""},
+                {"sitzungshonorar": 125.00},
+            )
+
+        self.assertIsNone(betrag)
 
 
 class TestGebuehCLI(unittest.TestCase):
+
+    def test_append_csv_erweitert_bestehende_spalten_ohne_datenverlust(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            patienten_csv = Path(temp_dir) / "patienten.csv"
+            patienten_csv.write_text(
+                "id;vorname;tarif\nP001;Mara;honorar\n",
+                encoding="utf-8",
+            )
+
+            append_csv(
+                patienten_csv,
+                ["id", "vorname", "tarif", "patientenhonorar"],
+                {
+                    "id": "P002",
+                    "vorname": "Hans",
+                    "tarif": "honorar",
+                    "patientenhonorar": "150.00",
+                },
+            )
+
+            with open(patienten_csv, encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f, delimiter=";"))
+            self.assertEqual(rows[0]["patientenhonorar"], "")
+            self.assertEqual(rows[1]["patientenhonorar"], "150.00")
 
     def test_naechste_rechnungsnummer(self):
         """Prüft die Fortlauf-Generierung von Rechnungsnummern."""

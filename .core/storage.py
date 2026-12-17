@@ -1,5 +1,7 @@
 import csv
 import json
+import os
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -39,11 +41,37 @@ def load_csv(path: Path) -> list[dict]:
 
 def append_csv(path: Path, fieldnames: list[str], row: dict):
     file_exists = path.exists() and path.stat().st_size > 0
+    existing_rows = []
+    if file_exists:
+        with open(path, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f, delimiter=";")
+            existing_fieldnames = reader.fieldnames or []
+            existing_rows = list(reader)
+    else:
+        existing_fieldnames = []
+
+    fieldnames = list(dict.fromkeys([*existing_fieldnames, *fieldnames]))
+    if file_exists and fieldnames != existing_fieldnames:
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                "w", encoding="utf-8", newline="", dir=path.parent, delete=False
+            ) as f:
+                temp_path = Path(f.name)
+                writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
+                writer.writeheader()
+                writer.writerows(existing_rows)
+            os.replace(temp_path, path)
+        except Exception:
+            if temp_path and temp_path.exists():
+                temp_path.unlink()
+            raise
+
     with open(path, "a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
         if not file_exists:
             writer.writeheader()
-        writer.writerow(row)
+        writer.writerow({field: row.get(field, "") for field in fieldnames})
 
 
 def naechste_rechnungsnummer(praefix: str) -> str:

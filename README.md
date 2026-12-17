@@ -67,6 +67,8 @@ Da Beihilfestellen (Bund und Länder) sowie einzelne Versicherungen teilweise un
 1. **Praxisweiter Standard (`gebueh_core.json`):** Passe den Wert `"max"` der gewünschten Ziffern in deiner lokalen `data/gebueh_core.json` direkt auf deinen bevorzugten Satz an. `.core/gebueh_1985.json` sollte dabei als unveränderte historische Referenz erhalten bleiben.
 2. **Parallele Sätze für PKV & Beihilfe (`gebueh_analog.json`):** Lege in `data/gebueh_analog.json` eigene Varianten an. Setzt du `"ist_analog": false` und `"begruendung": ""`, wird die Position auf dem PDF als reguläre GebüH-Ziffer (z. B. `34.1`) ohne Analog-Fußnote gedruckt, nutzt aber deinen hinterlegten Betrag und durchläuft sauber die GebüH-Plausibilitätsprüfung.
 
+Für **individuelle Sitzungshonorare** gibt es in `data/patienten.csv` die optionale Spalte `patientenhonorar`. Trage dort pro Patient einen Betrag ein (z. B. `150.00`); ein leeres Feld verwendet das Standard-Sitzungshonorar aus `config.toml`. Bei jeder Honorarrechnung kannst du zwischen Patientenhonorar, Standardhonorar und einem einmaligen Sonderhonorar wählen. Ältere Patientendateien ohne diese Spalte werden beim Anlegen eines neuen Patienten automatisch um die Spalte erweitert.
+
 ---
 
 ## Datenschutz & Repository-Struktur

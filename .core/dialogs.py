@@ -16,6 +16,7 @@ from docx.oxml import parse_xml, OxmlElement
 from docx.oxml.ns import nsdecls, qn
 
 from gebueh import plausibilitaetspruefung
+from honorare import honorar_betrag_waehlen, honorar_optional_validieren
 from storage import (
     ANALOG_FILE,
     BASE_DIR,
@@ -292,6 +293,11 @@ def patient_anlegen() -> dict:
     plz = questionary.text("PLZ:", validate=nicht_leer).ask().strip()
     ort = questionary.text("Ort:", validate=nicht_leer).ask().strip()
     tarif = questionary.select("Standard-Tarif:", choices=["gebueh", "honorar"]).ask()
+    patientenhonorar = questionary.text(
+        "Individuelles Patientenhonorar pro Sitzung (EUR, leer = Standardhonorar):",
+        default="",
+        validate=honorar_optional_validieren,
+    ).ask().strip()
 
     row = {
         "id": next_id,
@@ -305,6 +311,7 @@ def patient_anlegen() -> dict:
         "plz": plz,
         "ort": ort,
         "tarif": tarif,
+        "patientenhonorar": patientenhonorar,
     }
     append_csv(PATIENTEN_FILE, list(row.keys()), row)
     print(f"✔ Patient {vorname} {nachname} ({next_id}) gespeichert.")
@@ -351,14 +358,10 @@ def neue_rechnung():
     katalog = {}
 
     if tarif == "honorar":
-        default_honorar = float(praxis.get("sitzungshonorar", 125.00))
+        honorar_betrag = honorar_betrag_waehlen(patient, praxis)
+        if honorar_betrag is None:
+            return
         default_leistung = praxis.get("honorar_leistung", "Osteopathische Behandlung")
-        honorar_betrag = float(
-            questionary.text(
-                "Honorar pro Sitzung in EUR:",
-                default=f"{default_honorar:.2f}",
-            ).ask().replace(",", ".")
-        )
         leistung_text = questionary.text(
             "Leistungsbeschreibung:",
             default=default_leistung,
