@@ -19,10 +19,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Abhängigkeiten & Test-Tools installieren
+      - name: Abhängigkeiten installieren
         run: |
           python -m pip install --upgrade pip
-          pip install pytest questionary weasyprint jinja2 python-docx "qrcode[pil]"
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Ruff (Lint)
+        run: ruff check .core tests
+
+      - name: Tests mit Coverage
+        run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=70 tests/
 
       - name: GebüH-Katalog SHA256 Integrität prüfen
         run: sha256sum -c .core/gebueh_1985.sha256

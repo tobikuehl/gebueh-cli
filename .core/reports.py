@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import questionary
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 from storage import (
     BASE_DIR,
     CORE_DIR,
@@ -119,7 +119,10 @@ def zahlungserinnerung_pruefen():
     neue_frist = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
     pdf_datei = f"archiv/{nr}_{patient['nachname']}_Erinnerung.pdf"
 
-    env = Environment(loader=FileSystemLoader(CORE_DIR))
+    env = Environment(
+        loader=FileSystemLoader(CORE_DIR),
+        autoescape=select_autoescape(["html", "xml"]),
+    )
     template = env.get_template("vorlage.html")
     html_out = template.render(
         praxis=praxis,

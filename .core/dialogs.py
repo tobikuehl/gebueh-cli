@@ -14,7 +14,7 @@ from docx.oxml.ns import nsdecls
 from docx.shared import Inches, Pt, RGBColor
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen, honorar_optional_validieren
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 from storage import (
     ANALOG_FILE,
     BASE_DIR,
@@ -624,7 +624,10 @@ def neue_rechnung():
     qr_b64 = base64.b64encode(qr_bytes).decode("utf-8")
 
     # 2. PDF generieren (WeasyPrint / vorlage.html)
-    env = Environment(loader=FileSystemLoader(CORE_DIR))
+    env = Environment(
+        loader=FileSystemLoader(CORE_DIR),
+        autoescape=select_autoescape(["html", "xml"]),
+    )
     template = env.get_template("vorlage.html")
     faellig_datum = (
         datetime.strptime(rechnungsdatum, "%Y-%m-%d")
