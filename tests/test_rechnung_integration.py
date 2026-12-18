@@ -87,7 +87,9 @@ def test_neue_rechnung_honorar_nutzt_sitzungshonorar(projekt, monkeypatch):
     dialogs.neue_rechnung()
 
     with open(projekt.rechnungen, encoding="utf-8", newline="") as f:
-        row = list(csv.DictReader(f, delimiter=";"))[0]
+        rows = list(csv.DictReader(f, delimiter=";"))
+    assert len(rows) == 1
+    row = rows[0]
     assert row["tarif"] == "honorar"
     assert row["ziffern"] == "—"
     assert row["gesamtbetrag"] == "125.00"
