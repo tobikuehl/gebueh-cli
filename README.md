@@ -39,15 +39,22 @@ cd gebueh-cli
 ```
 
 Das Setup-Skript erledigt automatisch:
-1. Anlegen einer lokalen `.venv` und Installation von `questionary`, `weasyprint`, `jinja2`, `python-docx` und `qrcode[pil]`.
+1. Anlegen einer lokalen `.venv` und Installation der gepinnten Abhängigkeiten aus `requirements.txt`.
 2. Kopieren der `.example`-Vorlagen in die lokalen Arbeitsdateien (falls noch nicht vorhanden).
 3. Erkennung installierter Dialog-Systeme (`kdialog`, `zenity`, `tui`) und Speicherung in `config.toml`.
 
 Anschließend **config.toml** öffnen (oder über das Menü *„Praxisdaten bearbeiten“* starten) und Praxisdaten, Steuernummer, Bankverbindung, Nummernkreis-Präfix sowie Standard-Sitzungshonorar anpassen. IBAN, BIC und Logo-Pfad werden direkt geprüft, und in mehrzeiligen Textfeldern wie Begrüßungs- und Schlusstext können Zeilenumbrüche im Terminal-Dialog einfach als `\n` eingegeben werden.
 
+Für Tests und Lint zusätzlich die Entwicklungs-Abhängigkeiten installieren:
+
+```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
+```
+
 ---
 
 ## Nutzung
+
 ```bash
 # Start (nutzt konfigurierten Launcher aus config.toml)
 ./gebueh.sh
@@ -55,6 +62,25 @@ Anschließend **config.toml** öffnen (oder über das Menü *„Praxisdaten bear
 # Direkter Start im Terminal-Modus
 ./gebueh.sh --tui
 ```
+
+Auch ohne Menü: Aktion direkt starten mit `./gebueh.sh --tui --action liste`.
+
+### Direkte Aktionen (ohne Menü)
+`gebueh.sh` startet `.core/rechnung.py`; ohne Argument öffnet es das Hauptmenü. Einzelne Aktionen lassen sich auch direkt aufrufen:
+
+```bash
+python .core/rechnung.py --action neu     # Neue Rechnung
+python .core/rechnung.py --action status  # Status bezahlt/offen
+python .core/rechnung.py --action liste   # Rechnungsverzeichnis
+python .core/rechnung.py --action export  # Steuer-Export (CSV + ZIP)
+python .core/rechnung.py --action patient # Patient anlegen
+python .core/rechnung.py --action analog  # Analogziffer / Beihilfesatz anlegen
+python .core/rechnung.py --action core    # Kernkatalog bearbeiten
+python .core/rechnung.py --action config  # Praxisdaten bearbeiten
+python .core/rechnung.py --action check   # nur Dateien prüfen, keine weiteren Dialoge
+```
+
+Außer bei `--action check` läuft vor jeder Aktion der Check auf überfällige Rechnungen und zeigt ggf. eine Erinnerung an.
 
 ### Bestehende Rechnungen einfügen
 Öffne `rechnungen.csv` (Semikolon-getrennt) in einem Editor oder LibreOffice Calc und trage deine bisherigen Rechnungen mit den vergebenen Nummern ein. Das Skript ermittelt automatisch die höchste Nummer zum konfigurierten Präfix und zählt ab dort weiter.
@@ -76,46 +102,48 @@ Alle sensiblen Praxis-, Patienten- und Rechnungsdaten liegen gesammelt in `confi
 
 ```text
 gebueh-cli/
-├── install.sh                       # Setup, Integritäts- & Backup-Check
-├── gebueh.sh                        # Starter-Skript (kdialog / zenity / TUI)
-├── gebueh-cli.desktop               # Desktop-Starter (aus .templates/ erzeugt, git-ignored)
-├── config.toml                      # Praxis-Konfiguration (git-ignored)
+├── install.sh                        # Setup, Integritäts- & Backup-Check
+├── gebueh.sh                         # Starter-Skript (kdialog / zenity / TUI)
+├── gebueh-cli.desktop                # Desktop-Starter (aus .templates/ erzeugt, git-ignored)
+├── config.toml                       # Praxis-Konfiguration (git-ignored)
+├── requirements.txt                  # Laufzeit-Abhängigkeiten (gepinnt)
+├── requirements-dev.txt              # Test- & Lint-Werkzeuge (pytest, coverage, ruff)
+├── pyproject.toml                    # Ruff-, pytest- und Coverage-Konfiguration
 ├── README.md
-├── data/                            # Alle lokalen Praxis-CSVs & Kataloge (git-ignored)
+├── data/                             # Alle lokalen Praxis-CSVs & Kataloge (git-ignored)
 │   ├── patienten.csv
 │   ├── rechnungen.csv
 │   ├── gebueh_core.json
 │   └── gebueh_analog.json
-├── archiv/                          # Generierte Rechnungs-PDFs (git-ignored)
-├── .core/                           # Programmlogik & GebüH-1985-Referenz
-│   ├── rechnung.py                  # Einstiegspunkt & Hauptmenü
-│   ├── dialogs.py                   # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
-│   ├── gebueh.py                    # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
-│   ├── storage.py                   # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
-│   ├── honorare.py                  # Berechnung und Auswahl individueller und Standard-Honorare
-│   ├── reports.py                   # Offene-Posten-Verwaltung, Zahlungserinnerungen und Steuer-Exporte
-│   ├── vorlage.html                 # HTML/CSS-Rechnungstemplate
-│   ├── gebueh_1985.json             # Referenzkatalog
-│   └── gebueh_1985.sha256           # Prüfsumme
-├── .templates/                      # Anonymisierte Vorlagen fürs Git-Repo
+├── archiv/                           # Generierte Rechnungs-PDFs und -DOCX (git-ignored)
+├── .core/                            # Programmlogik & GebüH-1985-Referenz
+│   ├── rechnung.py                   # Einstiegspunkt & Hauptmenü (auch von gebueh.sh gestartet)
+│   ├── dialogs.py                    # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
+│   ├── gebueh.py                     # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
+│   ├── storage.py                    # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
+│   ├── honorare.py                   # Berechnung und Auswahl individueller und Standard-Honorare
+│   ├── reports.py                    # Offene-Posten-Verwaltung, Zahlungserinnerungen und Steuer-Exporte
+│   ├── vorlage.html                  # HTML/CSS-Rechnungstemplate
+│   ├── gebueh_1985.json              # Referenzkatalog
+│   └── gebueh_1985.sha256            # Prüfsumme
+├── .templates/                       # Anonymisierte Vorlagen fürs Git-Repo
 │   ├── gebueh-cli.desktop.example
 │   ├── config.example.toml
 │   ├── patienten.example.csv
 │   ├── rechnungen.example.csv
 │   ├── gebueh_core.example.json
 │   └── gebueh_analog.example.json
-├── tests/
-│   └── test_gebueh.py               # Automated pytest 
-├── tests/
-│   ├── conftest.py                  # sys.path, optionale Modul-Stubs, Fixture "projekt"
-│   ├── test_honorare.py             # TestHonorarAuswahl + honorar_validieren
-│   ├── test_storage.py              # Config-Migration, append_csv, Rechnungsnummer, Überfälligkeit, dateien_pruefen
+├── tests/                            # Automatisierte Tests (pytest)
+│   ├── conftest.py                   # sys.path, optionale Modul-Stubs, Fixture "projekt"
+│   ├── test_honorare.py              # Honorarauswahl, honorar_validieren
+│   ├── test_storage.py               # Config-Migration, CSV-Helfer, Rechnungsnummer, dateien_pruefen
 │   ├── test_gebueh_plausibilitaet.py # Höchstsatz, Ausschlüsse, max_pro_fall
-│   ├── test_dialogs.py              # IBAN/BIC/Logo, GIROCode, config_bearbeiten, hex_to_rgb
-│   ├── test_rechnung_integration.py # neue_rechnung (gebueh + honorar), Template-Escaping
-│   └── test_reports.py              # status_aendern, steuer_export
+│   ├── test_dialogs.py               # IBAN/BIC/Logo, GiroCode, config_bearbeiten, hex_to_rgb
+│   ├── test_reports.py               # status_aendern, steuer_export, fehlende Belege
+│   ├── test_rechnung_integration.py  # neue_rechnung (gebueh + honorar), Template-Escaping
+│   └── test_rechnung_cli.py          # Einstiegspunkt rechnung.py: --action, Hauptmenü
 └── .github/workflows/
-    └── ci.yml                       # GitHub Actions CI Workflow
+    └── ci.yml                        # GitHub Actions CI Workflow
 ```
 
 ---
@@ -129,15 +157,28 @@ Nach einem Update über `git pull` (oder zur regelmäßigen Systemprüfung) kann
 - Bei Bedarf ein ZIP-Backup der lokalen Praxisdaten im übergeordneten Verzeichnis angelegt.
 
 ## Tests & Continuous Integration (CI)
-Das Repository ist mit automatisierten Unit-Tests (pytest) und einer GitHub Actions CI-Pipeline ausgestattet.
+Die Testsuite liegt in `tests/`, ist nach Produktionsmodulen aufgeteilt und läuft mit `pytest`:
 
 ```bash
-# Tests lokal ausführen
-ruff check
-.venv/bin/pytest tests/
+# alle Tests
+.venv/bin/python -m pytest -q
+
+# mit Coverage (Zeilenabdeckung von .core/)
+.venv/bin/python -m pytest --cov=.core --cov-report=term-missing tests/
+
+# Lint
+.venv/bin/python -m ruff check .core tests
 ```
 
-Bei jedem Push/Pull-Request auf main führt GitHub Actions automatisch den Syntax-Check, die SHA256-Integritätsprüfung des GebüH-Katalogs sowie die Testsuite aus.
+`pytest` sollte aus dem Repo-Wurzelverzeichnis gestartet werden – die `pyproject.toml` setzt `testpaths = ["tests"]` und `source = [".core"]`, die Coverage-Datei `.coverage` wird über `.gitignore` ausgeschlossen.
+
+Die CI (`.github/workflows/ci.yml`) führt bei jedem Push/Pull-Request auf `main` aus:
+
+1. Datei-Prüfung (`python .core/rechnung.py --action check`): Syntax, Konfiguration, Kataloge und CSV-Spalten
+2. SHA256-Integritätsprüfung des GebüH-Referenzkatalogs `.core/gebueh_1985.json`
+3. Initialisierung der Vorlagen (wie bei einer Neuinstallation)
+4. `ruff check .core tests`
+5. `pytest --cov=.core --cov-report=term-missing --cov-fail-under=74`
 
 ---
 

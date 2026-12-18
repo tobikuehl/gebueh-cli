@@ -10,7 +10,8 @@ fi
 
 PYTHON="$REPO_DIR/.venv/bin/python"
 SCRIPT="$REPO_DIR/.core/rechnung.py"
-DIALOG=$(grep -E '^dialog\s*=' "$REPO_DIR/config.toml" | head -n1 | cut -d'"' -f2)
+# Falls in der config.toml der Dialog-Wert in Hochkommata (') gesetzt ist:
+DIALOG=$(sed -nE 's/^dialog[[:space:]]*=[[:space:]]*["'\'']?([^"'\'']+)["'\'']?.*/\1/p' "$REPO_DIR/config.toml" | head -n1 || true)
 
 if [[ "${1:-}" == "--tui" ]]; then
     shift

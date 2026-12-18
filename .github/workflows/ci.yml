@@ -24,12 +24,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Ruff (Lint)
-        run: ruff check .core tests
-
-      - name: Tests mit Coverage
-        run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=74 tests/
-
       - name: GebüH-Katalog SHA256 Integrität prüfen
         run: sha256sum -c .core/gebueh_1985.sha256
 
@@ -45,5 +39,8 @@ jobs:
       - name: GebüH-CLI Syntax-Check ausführen
         run: python .core/rechnung.py --action check
 
-      - name: Unit-Tests ausführen (pytest)
-        run: python -m pytest tests/
+      - name: Ruff (Lint)
+        run: ruff check .core tests
+
+      - name: Tests mit Coverage
+        run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=74 tests/
