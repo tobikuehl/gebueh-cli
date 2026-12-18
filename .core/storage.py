@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import tomllib
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -15,6 +16,18 @@ RECHNUNGEN_FILE = DATA_DIR / "rechnungen.csv"
 ANALOG_FILE = DATA_DIR / "gebueh_analog.json"
 CORE_FILE = DATA_DIR / "gebueh_core.json"
 FULL_FILE = CORE_DIR / "gebueh_1985.json"
+
+
+def _csv_encoding(path: Path) -> str:
+    """Ermittelt die Kodierung einer CSV: UTF-8 (mit/ohne BOM) oder CP1252."""
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            with open(path, "r", encoding=enc) as f:
+                f.read()
+            return enc
+        except UnicodeDecodeError:
+            continue
+    return "utf-8"
 
 
 def load_config() -> dict:
@@ -46,15 +59,17 @@ def save_json(path: Path, data):
 def load_csv(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    with open(path, "r", encoding="utf-8", newline="") as f:
+    with open(path, "r", encoding=_csv_encoding(path), newline="") as f:
         return list(csv.DictReader(f, delimiter=";"))
 
 
 def append_csv(path: Path, fieldnames: list[str], row: dict):
     file_exists = path.exists() and path.stat().st_size > 0
     existing_rows = []
+    encoding = "utf-8-sig"
     if file_exists:
-        with open(path, "r", encoding="utf-8", newline="") as f:
+        encoding = _csv_encoding(path)
+        with open(path, "r", encoding=encoding, newline="") as f:
             reader = csv.DictReader(f, delimiter=";")
             existing_fieldnames = reader.fieldnames or []
             existing_rows = list(reader)
@@ -62,7 +77,7 @@ def append_csv(path: Path, fieldnames: list[str], row: dict):
         existing_fieldnames = []
 
     fieldnames = list(dict.fromkeys([*existing_fieldnames, *fieldnames]))
-    if file_exists and fieldnames != existing_fieldnames:
+    if file_exists and (fieldnames != existing_fieldnames or encoding != "utf-8-sig"):
         temp_path = None
         try:
             with tempfile.NamedTemporaryFile(
@@ -173,9 +188,6 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
     if not silent_ok:
         print("✔ Alle Konfigurations-, JSON- und CSV-Dateien sind syntaktisch valide.")
     return True
-
-
-from datetime import datetime, timedelta
 
 
 def ueberfaellige_rechnungen() -> list[dict]:

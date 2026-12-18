@@ -8,6 +8,7 @@ import storage
 from storage import (
     append_csv,
     load_config,
+    load_csv,
     naechste_rechnungsnummer,
     ueberfaellige_rechnungen,
 )
@@ -93,4 +94,23 @@ def test_dateien_pruefen_meldet_config_json_und_csv_fehler(projekt, capsys):
     assert "config.toml: Sektion [system] fehlt." in out
     assert "gebueh_core.json Syntaxfehler" in out
     assert "patienten.csv: Fehlende Spalten" in out
+
+
+def test_load_csv_liest_cp1252_und_append_csv_konvertiert_nach_utf8():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        patienten_csv = Path(temp_dir) / "patienten.csv"
+        patienten_csv.write_text(
+            "id;vorname;tarif\nP001;Müller;gebueh\n", encoding="cp1252"
+        )
+        assert load_csv(patienten_csv)[0]["vorname"] == "Müller"
+
+        append_csv(
+            patienten_csv,
+            ["id", "vorname", "tarif"],
+            {"id": "P002", "vorname": "Jürgen", "tarif": "honorar"},
+        )
+
+        with open(patienten_csv, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f, delimiter=";"))
+    assert [r["vorname"] for r in rows] == ["Müller", "Jürgen"]
 

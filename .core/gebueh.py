@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta
 
 import questionary
@@ -10,6 +11,23 @@ from storage import (
     load_json,
     save_json,
 )
+
+_ANALOG_RE = re.compile(r"\(analog ([^)]+)\)")
+
+
+def _basis_codes(ziffern_feld: str) -> list[str]:
+    """Zerlegt gespeicherte Ziffernangaben in Basis-Codes.
+
+    'A1 (analog 21.1)' -> '21.1', '1' -> '1', '—' -> '—'.
+    """
+    codes = []
+    for teil in ziffern_feld.split(","):
+        teil = teil.strip()
+        if not teil:
+            continue
+        m = _ANALOG_RE.search(teil)
+        codes.append(m.group(1).strip() if m else teil)
+    return codes
 
 
 def plausibilitaetspruefung(
@@ -47,9 +65,7 @@ def plausibilitaetspruefung(
         if r.get("patient_id") == patient_id:
             try:
                 if datetime.strptime(r["rechnungsdatum"], "%Y-%m-%d") >= grenze:
-                    fruehere_ziffern.extend(
-                        [z.strip() for z in r.get("ziffern", "").split(",")]
-                    )
+                    fruehere_ziffern.extend(_basis_codes(r.get("ziffern", "")))
             except ValueError:
                 pass
 

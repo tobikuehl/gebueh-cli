@@ -1,3 +1,4 @@
+import copy
 import tempfile
 import tomllib
 from pathlib import Path
@@ -134,4 +135,34 @@ def test_config_bearbeiten_speichert_umbrueche_und_anfuehrungszeichen_als_valide
 
     assert geladen["praxis"]["begruessung"] == 'Hallo "Patient",\nvielen Dank!'
     assert geladen["praxis"]["schlusstext"] == "Bitte zahlen.\nHerzliche Grüße"
+
+
+def test_config_bearbeiten_schreibt_alle_schluessel_der_vorlage(tmp_path):
+    vorlage = (
+        Path(__file__).resolve().parent.parent / ".templates" / "config.example.toml"
+    )
+    with open(vorlage, "rb") as f:
+        start_cfg = tomllib.load(f)
+
+    tmp_config = tmp_path / "config.toml"
+
+    def fake_text(_prompt, default="", **_kwargs):
+        mock_q = MagicMock()
+        mock_q.ask.return_value = str(default)
+        return mock_q
+
+    with (
+        patch("dialogs.CONFIG_FILE", tmp_config),
+        patch("dialogs.load_config", return_value=copy.deepcopy(start_cfg)),
+        patch("dialogs.questionary.text", side_effect=fake_text),
+    ):
+        config_bearbeiten()
+
+    with open(tmp_config, "rb") as f:
+        geladen = tomllib.load(f)
+
+    assert set(geladen) == set(start_cfg)
+    for section, werte in start_cfg.items():
+        if isinstance(werte, dict):
+            assert set(geladen[section]) == set(werte), section
 

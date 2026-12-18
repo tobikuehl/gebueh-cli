@@ -43,4 +43,4 @@ jobs:
         run: ruff check .core tests
 
       - name: Tests mit Coverage
-        run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=74 tests/
+        run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=84 tests/

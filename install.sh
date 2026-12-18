@@ -122,11 +122,45 @@ fi
 .venv/bin/python - <<'PY'
 import csv
 import os
+import re
 import tempfile
 import tomllib
 from pathlib import Path
 
 # A) config.toml mit config.example.toml abgleichen
+def _toml_wert(v) -> str:
+    if isinstance(v, str):
+        esc = v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+        return f'"{esc}"'
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, list):
+        return "[" + ", ".join(_toml_wert(x) for x in v) + "]"
+    return str(v)
+
+
+def fehlende_ergaenzen(text: str, vorlage: dict, lokal: dict) -> tuple[str, int]:
+    anzahl = 0
+    for section, werte in vorlage.items():
+        if not isinstance(werte, dict):
+            continue
+        vorhanden = lokal.get(section, {})
+        neu = [f"{k} = {_toml_wert(v)}" for k, v in werte.items() if k not in vorhanden]
+        if not neu:
+            continue
+        anzahl += len(neu)
+        kopf = re.search(rf"^[ \t]*\[{re.escape(section)}\][ \t]*(?:#.*)?$", text, re.M)
+        if not kopf:                                   # Sektion fehlt → anhängen
+            text = text.rstrip("\n") + f"\n\n[{section}]\n" + "\n".join(neu) + "\n"
+            continue
+        naechste = re.search(r"^[ \t]*\[[^\]]+\]", text[kopf.end():], re.M)
+        ende = kopf.end() + naechste.start() if naechste else len(text)
+        rumpf = text[kopf.end():ende].strip("\n")
+        ersatz = "\n".join(([rumpf] if rumpf else []) + neu)
+        text = text[:kopf.end()] + "\n" + ersatz + "\n\n" + text[ende:].lstrip("\n")
+    return text, anzahl
+
+
 tpl_cfg_path = Path(".templates/config.example.toml")
 loc_cfg_path = Path("config.toml")
 if tpl_cfg_path.exists() and loc_cfg_path.exists():
@@ -135,34 +169,11 @@ if tpl_cfg_path.exists() and loc_cfg_path.exists():
     with open(loc_cfg_path, "rb") as f:
         loc_cfg = tomllib.load(f)
 
-    missing_lines = []
-    for section, values in tpl_cfg.items():
-        if isinstance(values, dict):
-            loc_sec = loc_cfg.get(section, {})
-            sec_missing = []
-            for k, v in values.items():
-                if k not in loc_sec:
-                    if isinstance(v, str):
-                        esc_v = v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
-                        sec_missing.append(f'{k} = "{esc_v}"')
-                    elif isinstance(v, bool):
-                        sec_missing.append(f"{k} = {'true' if v else 'false'}")
-                    elif isinstance(v, list):
-                        items = ", ".join(f'"{x}"' for x in v)
-                        sec_missing.append(f"{k} = [{items}]")
-                    else:
-                        sec_missing.append(f"{k} = {v}")
-            if sec_missing:
-                if section not in loc_cfg:
-                    missing_lines.append(f"\n[{section}]")
-                else:
-                    missing_lines.append(f"\n# Neu aus Vorlage für [{section}]:")
-                missing_lines.extend(sec_missing)
-
-    if missing_lines:
-        with open(loc_cfg_path, "a", encoding="utf-8") as f:
-            f.write("\n" + "\n".join(missing_lines) + "\n")
-        print(f"-> config.toml aktualisiert ({len([l for l in missing_lines if '=' in l])} neue Option(en) ergänzt).")
+    text = loc_cfg_path.read_text(encoding="utf-8")
+    neu, anzahl = fehlende_ergaenzen(text, tpl_cfg, loc_cfg)
+    if anzahl:
+        loc_cfg_path.write_text(neu, encoding="utf-8")
+        print(f"-> config.toml aktualisiert ({anzahl} neue Option(en) ergänzt).")
 
 # B) CSV-Spalten mit .example.csv abgleichen
 def read_csv_auto(path: Path):
