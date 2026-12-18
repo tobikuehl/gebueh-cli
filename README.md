@@ -105,7 +105,15 @@ gebueh-cli/
 │   ├── gebueh_core.example.json
 │   └── gebueh_analog.example.json
 ├── tests/
-│   └── test_gebueh.py               # Automated pytest Testsuite
+│   └── test_gebueh.py               # Automated pytest 
+├── tests/
+│   ├── conftest.py                  # sys.path, optionale Modul-Stubs, Fixture "projekt"
+│   ├── test_honorare.py             # TestHonorarAuswahl + honorar_validieren
+│   ├── test_storage.py              # Config-Migration, append_csv, Rechnungsnummer, Überfälligkeit, dateien_pruefen
+│   ├── test_gebueh_plausibilitaet.py # Höchstsatz, Ausschlüsse, max_pro_fall
+│   ├── test_dialogs.py              # IBAN/BIC/Logo, GIROCode, config_bearbeiten, hex_to_rgb
+│   ├── test_rechnung_integration.py # neue_rechnung (gebueh + honorar), Template-Escaping
+│   └── test_reports.py              # status_aendern, steuer_export
 └── .github/workflows/
     └── ci.yml                       # GitHub Actions CI Workflow
 ```

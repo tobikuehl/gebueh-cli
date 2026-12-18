@@ -47,8 +47,8 @@ fi
 if [ ! -d ".venv" ]; then
     echo "-> Erstelle Python .venv..."
     python3 -m venv .venv
-    .venv/bin/pip install --quiet --upgrade pip
-    .venv/bin/pip install --quiet questionary weasyprint jinja2 python-docx "qrcode[pil]"
+    .venv/bin/python -m pip install --quiet --upgrade pip
+    .venv/bin/python -m pip install --quiet -r requirements.txt
 else
     .venv/bin/pip install --quiet --upgrade pip questionary weasyprint jinja2 python-docx "qrcode[pil]"
 fi

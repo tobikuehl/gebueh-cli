@@ -2,6 +2,14 @@ config.toml
 data/
 archiv/
 gebueh-cli.desktop
-.venv/
+
+# Test- und Lint-Artefakte
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
 __pycache__/
+.venv/
+*.pyc
 *.py[cod]
