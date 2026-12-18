@@ -180,6 +180,19 @@ Die CI (`.github/workflows/ci.yml`) führt bei jedem Push/Pull-Request auf `main
 4. `ruff check .core tests`
 5. `pytest --cov=.core --cov-report=term-missing --cov-fail-under=74`
 
+## Datenfluss
+
+```
+config.toml ──► storage.load_config ──► dialogs / reports / storage
+data/gebueh_core.json ─┐
+data/gebueh_analog.json├─► gebueh.plausibilitaetspruefung / dialogs.neue_rechnung
+.core/gebueh_1985.json ┘      (FULL_FILE; über --action core als Quelle)
+
+.neue_rechnung → erzeuge_girocode_png_bytes → vorlage.html (HTML/PDF) + erzeuge_docx_rechnung → archiv/*.pdf|docx
+               → append_csv(rechnungen.csv) → naechste_rechnungsnummer (nächstes Mal)
+reports.zahlungserinnerung_pruefen → ueberfaellige_rechnungen (storage) → vorlage.html → archiv/*_Erinnerung.pdf
+```
+
 ---
 
 ## Rechtlicher Hinweis zur Abrechnung
