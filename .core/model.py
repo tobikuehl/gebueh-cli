@@ -72,8 +72,15 @@ def patient_aus_row(row: dict[str, str]) -> Patient:
 
 def analog_aus_item(item: dict) -> AnalogEintrag:
     try:
-        betrag = euro(str(item["betrag"]))          # akzeptiert jetzt auch "26,00"
+        betrag = euro(str(item["betrag"]))
+        return AnalogEintrag(
+            code=item["code"],
+            analog_zu=item["analog_zu"],
+            beschreibung=item["beschreibung"],
+            betrag=betrag,
+            ist_analog=item.get("ist_analog", True),
+            begruendung=item.get("begruendung", ""),
+        )
     except KeyError as e:
         raise ValueError(f"gebueh_analog.json: Feld {e} fehlt") from None
-    return {**item, "betrag": betrag}
 

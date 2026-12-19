@@ -347,7 +347,7 @@ def erzeuge_docx_rechnung(
         p_qrhint.runs[0].font.size = Pt(7.5)
         p_qrhint.runs[0].font.color.rgb = RGBColor(120, 120, 120)
 
-    doc.save(docx_pfad)
+    doc.save(str(docx_pfad))
 
 
 def patient_anlegen() -> dict:

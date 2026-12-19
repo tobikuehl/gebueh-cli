@@ -36,7 +36,7 @@ def plausibilitaetspruefung(
     patient_id: str, positionen: list[Position], katalog: dict[str, Ziffer], tarif: Tarif
 ) -> list[str]:
     warnungen = []
-    nach_tag: dict[str, list[dict]] = {}
+    nach_tag: dict[str, list[Position]] = {}
     for pos in positionen:
         nach_tag.setdefault(pos["tag"], []).append(pos)
 

@@ -76,7 +76,7 @@ def test_ueberfaellige_rechnungen_nur_offene_mit_ueberzogenem_zahlungsziel():
         ueberfaellig = ueberfaellige_rechnungen()
     assert len(ueberfaellig) == 1
     assert ueberfaellig[0]["rechnungsnummer"] == "2026-0001"
-    assert ueberfaellig[0]["tage_ueberfaellig"] == 6
+    assert ueberfaellig[0]["tage_ueberfaellig"] == "6"
 
 
 def test_dateien_pruefen_akzeptiert_vollstaendige_konfiguration(projekt):

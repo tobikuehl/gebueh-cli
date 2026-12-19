@@ -221,7 +221,7 @@ def ueberfaellige_rechnungen() -> list[dict]:
             faellig = r_datum + timedelta(days=ziel_tage)
             if heute > faellig:
                 r_copy = dict(r)
-                r_copy["tage_ueberfaellig"] = (heute - faellig).days
+                r_copy["tage_ueberfaellig"] = str((heute - faellig).days)
                 r_copy["faellig_datum"] = faellig.strftime("%Y-%m-%d")
                 ueberfaellig.append(r_copy)
         except ValueError:
