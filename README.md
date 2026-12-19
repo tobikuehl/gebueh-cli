@@ -121,7 +121,9 @@ gebueh-cli/
 │   ├── dialogs.py                    # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
 │   ├── gebueh.py                     # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
 │   ├── storage.py                    # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
+│   ├── ui.py                         # Sicherungs-Helfer für die questionary-Imports
 │   ├── honorare.py                   # Berechnung und Auswahl individueller und Standard-Honorare
+│   ├── model.py                      # Typisierung der Strings
 │   ├── reports.py                    # Offene-Posten-Verwaltung, Zahlungserinnerungen und Steuer-Exporte
 │   ├── vorlage.html                  # HTML/CSS-Rechnungstemplate
 │   ├── gebueh_1985.json              # Referenzkatalog
@@ -182,16 +184,55 @@ Die CI (`.github/workflows/ci.yml`) führt bei jedem Push/Pull-Request auf `main
 
 ## Datenfluss
 
-```
-config.toml ──► storage.load_config ──► dialogs / reports / storage
-data/gebueh_core.json ─┐
-data/gebueh_analog.json├─► gebueh.plausibilitaetspruefung / dialogs.neue_rechnung
-.core/gebueh_1985.json ┘      (FULL_FILE; über --action core als Quelle)
+### Lese- und Schreibgrenze (storage ↔ model)
+Alle Dateien werden als ROHDATEN gelesen (alles Strings); die `*_aus_row()`-Konverter in `model.py` sind die einzige Stelle, an der Strings zu typisierten Werten werden (float, Literal).
+Invalide Zeilen werden dort mit klarem Fehler abgewiesen, bevor sie weiterverarbeitet werden:
 
-.neue_rechnung → erzeuge_girocode_png_bytes → vorlage.html (HTML/PDF) + erzeuge_docx_rechnung → archiv/*.pdf|docx
-               → append_csv(rechnungen.csv) → naechste_rechnungsnummer (nächstes Mal)
-reports.zahlungserinnerung_pruefen → ueberfaellige_rechnungen (storage) → vorlage.html → archiv/*_Erinnerung.pdf
 ```
+    config.toml            ──► storage.load_config ──► dialogs / reports / gebueh
+    data/*.csv             ──► storage.load_csv   ──► model.*_aus_row ──► Patient / Position / ...
+    data/gebueh_analog.json─┐
+    data/gebueh_core.json  ├─► storage.load_json ──► gebueh.plausibilitaetspruefung / dialogs.neue_rechnung
+    .core/gebueh_1985.json ┘      (FULL_FILE; Auswahl über --action core / Katalog-Editor)
+```
+
+Zurückschreiben immer über `storage.append_csv` — atomar per
+Temp-Datei + `os.replace` (nie halbe Zeilen, Spaltenerweiterung inklusive).
+Schemata werden beim Append automatisch vereinigt, daher gilt:
+spalten pflegen = Zeile schreiben, kein separater Migrationspfad nötig.
+
+### Neue Rechnung (dialogs.neue_rechnung)
+
+```
+    ui.frage_* ──► Patient wählen ──► tarif wählen
+        │                 │                    │
+        │           (ESC/Ctrl+C wirft ui.Abbruch,          │
+        │            fängt rechnung.main zentral ab)        ▼
+        │                                    honorar: honorare.honorar_betrag_waehlen
+        │                                    gebueh:  Katalog wählen + Ziffern je Tag
+        │                                             └─► gebueh.plausibilitaetspruefung
+        │                                                 (Warnungen → korrigieren/fortfahren)
+        ▼
+    erzeuge_girocode_png_bytes ──► vorlage.html (WeasyPrint) ──► archiv/<nr>_<name>.pdf
+                               └──► erzeuge_docx_rechnung        ──► archiv/<nr>_<name>.docx
+    storage.naechste_rechnungsnummer ──► storage.append_csv(rechnungen.csv)
+```
+
+### Offene Posten & Export (reports)
+
+```
+    zahlungserinnerung_pruefen ──► storage.ueberfaellige_rechnungen
+        │                             (status == "offen" && heute > datum + zahlungsziel)
+        └─► vorlage.html ──► archiv/<nr>_<name>_Erinnerung.pdf
+
+    steuer_export ──► CSV (_excel_sicher: '='/'+'/'-'/'@'-Werte werden entschärft)
+                  └─► ZIP (nur Belege, deren Pfad innerhalb von archiv/ liegt)
+```
+
+### Interaktion (ui.py)
+Alle interaktiven Fragen laufen über `frage_text / frage_wahl /frage_ja_nein / frage_mehrfach`.
+Diese werfen bei ESC/Ctrl+C die Exception `ui.Abbruch`, die in `rechnung.main()` genau einmal in die Meldung „Abgebrochen — keine Daten geändert." übersetzt wird.
+Ein None-Check nach einem `frage_*`-Aufruf ist dadurch nie nötig; er existiert nur dort, wo None eine Bedeutung trägt (Hauptmenü-Exit, honorar_betrag_waehlen).
 
 ---
 
