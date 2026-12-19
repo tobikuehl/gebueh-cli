@@ -2,6 +2,7 @@ import re
 from datetime import datetime, timedelta
 
 import questionary
+from model import Position, Tarif, Ziffer, analog_aus_item, euro
 from storage import (
     ANALOG_FILE,
     CORE_FILE,
@@ -11,6 +12,7 @@ from storage import (
     load_json,
     save_json,
 )
+from ui import frage_ja_nein, frage_mehrfach, frage_text, frage_wahl
 
 _ANALOG_RE = re.compile(r"\(analog ([^)]+)\)")
 
@@ -31,7 +33,7 @@ def _basis_codes(ziffern_feld: str) -> list[str]:
 
 
 def plausibilitaetspruefung(
-    patient_id: str, positionen: list[dict], katalog: dict, tarif: str
+    patient_id: str, positionen: list[Position], katalog: dict[str, Ziffer], tarif: Tarif
 ) -> list[str]:
     warnungen = []
     nach_tag: dict[str, list[dict]] = {}
@@ -85,17 +87,15 @@ def plausibilitaetspruefung(
 
 
 def analogziffer_anlegen():
-    analog_liste = load_json(ANALOG_FILE) if ANALOG_FILE.exists() else []
+    analog_liste = [analog_aus_item(i) for i in (load_json(ANALOG_FILE) if ANALOG_FILE.exists() else [])]
     full_katalog = load_json(FULL_FILE)["ziffern"]
 
     existing_codes = {a["code"] for a in analog_liste}
     default_code = f"A{len(analog_liste) + 1}"
     code = (
-        questionary.text(
+        frage_text(
             "Kürzel der Analogziffer (z. B. A3 oder 34.1-BH):", default=default_code
         )
-        .ask()
-        .strip()
     )
     if not code or code in existing_codes:
         print(f"✖ Code '{code}' ungültig oder existiert bereits.")
@@ -109,46 +109,38 @@ def analogziffer_anlegen():
         for z, info in full_katalog.items()
     ]
 
-    analog_zu = questionary.select(
+    analog_zu = frage_wahl(
         "GebüH-Basisziffer auswählen (einfach tippen zum Filtern):",
         choices=ziffern_choices,
         use_search_filter=True,
         use_jk_keys=False,
-    ).ask()
-    if not analog_zu:
-        return
+    )
 
-    ist_analog = questionary.confirm(
+    ist_analog = frage_ja_nein(
         "Ist dies eine echte Analog-Bewertung (mit Analog-Vermerk & Begründung auf dem PDF)?",
         default=True,
-    ).ask()
+    )
 
     basis_info = full_katalog[analog_zu]
     default_betrag = f"{basis_info['max']:.2f}"
 
     beschreibung = (
-        questionary.text(
+        frage_text(
             "Leistungsbeschreibung auf der Rechnung:",
             default="" if ist_analog else basis_info["beschreibung"],
         )
-        .ask()
-        .strip()
     )
-    betrag = float(
-        questionary.text("Betrag in EUR:", default=default_betrag)
-        .ask()
-        .replace(",", ".")
+    betrag = euro(
+        frage_text("Betrag in EUR:", default=default_betrag)
     )
 
     begruendung = ""
     if ist_analog:
         begruendung = (
-            questionary.text(
+            frage_text(
                 "Begründung (erscheint als Fußnote):",
                 default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
             )
-            .ask()
-            .strip()
         )
 
     analog_liste.append(
@@ -191,12 +183,10 @@ def core_katalog_editor():
         for z, info in full_ziffern.items()
     ]
 
-    gewaehlt = questionary.checkbox(
+    gewaehlt = frage_mehrfach(
         "Aktive Ziffern für gebueh_core.json wählen (Leertaste = umschalten, Enter = speichern):",
         choices=choices,
-    ).ask()
-    if gewaehlt is None:
-        return
+    )
 
     neue_ziffern = {}
     for z in gewaehlt:
@@ -208,3 +198,5 @@ def core_katalog_editor():
     core_data["ziffern"] = neue_ziffern
     save_json(CORE_FILE, core_data)
     print(f"✔ {len(neue_ziffern)} Ziffern in {CORE_FILE.name} gespeichert.")
+
+

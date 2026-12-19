@@ -1,8 +1,10 @@
 import csv
+import fcntl
 import json
 import os
 import tempfile
 import tomllib
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -27,7 +29,7 @@ def _csv_encoding(path: Path) -> str:
             return enc
         except UnicodeDecodeError:
             continue
-    return "utf-8"
+    return "latin-1"   # liest nie schief; Bytes bleiben erhalten statt Crash
 
 
 def load_config() -> dict:
@@ -56,7 +58,12 @@ def save_json(path: Path, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def load_csv(path: Path) -> list[dict]:
+def load_csv(path: Path) -> list[dict[str, str]]:
+    """Liest eine CSV als ROHDATEN: alle Werte sind Strings.
+
+    Validierung und Typkonvertierung (float, Literal) passieren NICHT hier,
+    sondern in den xxx_aus_row()-Funktionen in model.py.
+    """
     if not path.exists():
         return []
     with open(path, "r", encoding=_csv_encoding(path), newline="") as f:
@@ -93,11 +100,21 @@ def append_csv(path: Path, fieldnames: list[str], row: dict):
                 temp_path.unlink()
             raise
 
-    with open(path, "a", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
-        if not file_exists:
-            writer.writeheader()
-        writer.writerow({field: row.get(field, "") for field in fieldnames})
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", newline="", dir=path.parent, delete=False
+        ) as f:
+            temp_path = Path(f.name)
+            writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
+            writer.writeheader()                     # schreibt IMMER header,
+            writer.writerows(existing_rows)          # bestehende Zeilen
+            writer.writerow({field: row.get(field, "") for field in fieldnames})
+        os.replace(temp_path, path)
+    except Exception:
+        if temp_path and temp_path.exists():
+            temp_path.unlink()
+        raise
 
 
 def naechste_rechnungsnummer(praefix: str) -> str:
@@ -210,3 +227,31 @@ def ueberfaellige_rechnungen() -> list[dict]:
         except ValueError:
             continue
     return ueberfaellig
+
+
+@contextmanager
+def _datei_lock(pfad: Path):
+    """Advisory-Lock (flock) für den Bereich Nummer-vergeben + Zeile-schreiben."""
+    lock_datei = pfad.parent / ".gebueh.lock"
+    lock_datei.touch(exist_ok=True)
+    with open(lock_datei, "r") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)     # blockiert, bis der andere fertig ist
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def rechnung_speichern(row_bausteine: dict) -> str:
+    """Vergibt die nächste freie Rechnungsnummer und hängt die Zeile atomar an.
+
+    Liefert die vergebene Rechnungsnummer zurück.
+    """
+    praefix = row_bausteine.pop("_praefix")
+    with _datei_lock(RECHNUNGEN_FILE):
+        nr = naechste_rechnungsnummer(praefix)
+        row = {"rechnungsnummer": nr, **row_bausteine}
+        append_csv(RECHNUNGEN_FILE, list(row.keys()), row)
+    return nr
+
+

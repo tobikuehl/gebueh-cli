@@ -1,4 +1,3 @@
-# tests/test_rechnung_integration.py
 # Integrationstest für neue_rechnung()
 import csv
 from datetime import datetime

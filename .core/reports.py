@@ -6,7 +6,6 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import questionary
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from storage import (
     BASE_DIR,
@@ -17,7 +16,15 @@ from storage import (
     load_csv,
     ueberfaellige_rechnungen,
 )
+from ui import frage_ja_nein, frage_wahl
 from weasyprint import HTML
+
+
+def _excel_sicher(wert: str) -> str:
+    """Prefixt Werte, die Excel als Formel interpretieren koennte, mit einem Apostroph."""
+    if isinstance(wert, str) and wert[:1] in "=+-@\t\r":
+        return "'" + wert
+    return wert
 
 
 def rechnungen_anzeigen():
@@ -46,15 +53,11 @@ def status_aendern():
         f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} € [{r['status']}]"
         for r in rechnungen
     ]
-    wahl = questionary.select("Rechnung auswählen:", choices=choices).ask()
-    if not wahl:
-        return
+    wahl = frage_wahl("Rechnung auswählen:", choices=choices)
     nr = wahl.split(" | ")[0]
-    neuer_status = questionary.select(
+    neuer_status = frage_wahl(
         "Neuer Status:", choices=["bezahlt", "offen", "storniert"]
-    ).ask()
-    if not neuer_status:
-        return
+    )
 
     for r in rechnungen:
         if r["rechnungsnummer"] == nr:
@@ -91,18 +94,16 @@ def zahlungserinnerung_pruefen():
             f"(fällig seit {r['faellig_datum']}, +{r['tage_ueberfaellig']} Tage)"
         )
 
-    if not questionary.confirm(
+    if not frage_ja_nein(
         "Zahlungserinnerung (PDF) für eine dieser Rechnungen erstellen?", default=False
-    ).ask():
+    ):
         return
 
     choices = [
         f"{r['rechnungsnummer']} | {r['patient_name']} | {r['gesamtbetrag']} €"
         for r in offene
     ]
-    wahl = questionary.select("Für welche Rechnung?", choices=choices).ask()
-    if not wahl:
-        return
+    wahl = frage_wahl("Für welche Rechnung?", choices=choices)
 
     nr = wahl.split(" | ")[0]
     r = next(item for item in offene if item["rechnungsnummer"] == nr)
@@ -168,9 +169,7 @@ def steuer_export():
         },
         reverse=True,
     )
-    jahr = questionary.select("Steuerjahr auswählen:", choices=jahre).ask()
-    if not jahr:
-        return
+    jahr = frage_wahl("Steuerjahr auswählen:", choices=jahre)
 
     gefiltert = [
         r
@@ -192,14 +191,17 @@ def steuer_export():
     with open(export_csv, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(gefiltert[0].keys()), delimiter=";")
         writer.writeheader()
-        writer.writerows(gefiltert)
+        writer.writerows(
+            {k: _excel_sicher(v) for k, v in r.items()} for r in gefiltert
+        )
 
     export_zip = BASE_DIR / "data" / f"steuer_export_{jahr}.zip"
+    archiv_wurzel = (BASE_DIR / "archiv").resolve()
     with zipfile.ZipFile(export_zip, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(export_csv, arcname=export_csv.name)
         for r in gefiltert:
-            pdf_path = BASE_DIR / r.get("pdf_datei", "")
-            if pdf_path.exists():
+            pdf_path = (BASE_DIR / r.get("pdf_datei", "")).resolve()
+            if pdf_path.is_relative_to(archiv_wurzel) and pdf_path.exists():
                 zf.write(pdf_path, arcname=f"belege/{pdf_path.name}")
 
     print(f"\n✔ Steuer-Export für {jahr} abgeschlossen:")
@@ -207,3 +209,4 @@ def steuer_export():
     print(f"  - Noch offene Rechnungen ({len(offen)}): {summe_offen:.2f} €")
     print(f"  - CSV-Tabelle: {export_csv.relative_to(BASE_DIR)}")
     print(f"  - Komplett-ZIP (CSV + Belege): {export_zip.relative_to(BASE_DIR)}\n")
+

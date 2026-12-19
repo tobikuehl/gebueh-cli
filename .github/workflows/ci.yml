@@ -42,5 +42,8 @@ jobs:
       - name: Ruff (Lint)
         run: ruff check .core tests
 
+      - name: Mypy (Typ-Check)
+        run: mypy .core --ignore-missing-imports
+
       - name: Tests mit Coverage
         run: python -m pytest --cov=.core --cov-report=term-missing --cov-fail-under=84 tests/

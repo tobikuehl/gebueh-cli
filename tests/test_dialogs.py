@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import dialogs
+import pytest
 from dialogs import (
     bic_validieren,
     config_bearbeiten,
@@ -12,6 +13,7 @@ from dialogs import (
     iban_validieren,
     logo_pfad_validieren,
 )
+from ui import Abbruch
 
 
 def test_iban_akzeptiert_gueltige_iban_mit_und_ohne_leerzeichen():
@@ -165,4 +167,14 @@ def test_config_bearbeiten_schreibt_alle_schluessel_der_vorlage(tmp_path):
     for section, werte in start_cfg.items():
         if isinstance(werte, dict):
             assert set(geladen[section]) == set(werte), section
+
+
+def test_patient_anlegen_bricht_bei_esc_mit_abbruch_aus(projekt, monkeypatch):
+    mock = MagicMock()
+    mock.return_value.ask.return_value = None          # simuliert ESC
+    monkeypatch.setattr(dialogs.questionary, "select", mock)
+    monkeypatch.setattr(dialogs.questionary, "text", mock)
+
+    with pytest.raises(Abbruch):
+        dialogs.patient_anlegen()
 

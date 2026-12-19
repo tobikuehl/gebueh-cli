@@ -1,9 +1,11 @@
-# tests/test_reports.py
 import csv
 import zipfile
 from unittest.mock import MagicMock
 
+import pytest
+import questionary
 import reports
+from ui import Abbruch
 
 RECHNUNGEN = (
     "rechnungsnummer;rechnungsdatum;behandlungstage;patient_id;patient_name;"
@@ -22,7 +24,7 @@ def test_status_aendern_schreibt_status_und_laesst_spalten_intakt(projekt, monke
         "2026-0002 | Mara Mustermann | 50.00 € [offen]",
         "bezahlt",
     ]
-    monkeypatch.setattr(reports.questionary, "select", select)
+    monkeypatch.setattr(questionary, "select", select)
 
     reports.status_aendern()
 
@@ -39,13 +41,14 @@ def test_status_aendern_schreibt_status_und_laesst_spalten_intakt(projekt, monke
     ]
 
 
+# test_status_aendern_bricht_bei_abwahl_ohne_aenderung_ab — komplett:
 def test_status_aendern_bricht_bei_abwahl_ohne_aenderung_ab(projekt, monkeypatch):
     projekt.rechnungen.write_text(RECHNUNGEN, encoding="utf-8")
     select = MagicMock()
     select.return_value.ask.return_value = None
-    monkeypatch.setattr(reports.questionary, "select", select)
-
-    reports.status_aendern()
+    monkeypatch.setattr(questionary, "select", select)
+    with pytest.raises(Abbruch):
+        reports.status_aendern()
 
     assert projekt.rechnungen.read_text(encoding="utf-8") == RECHNUNGEN
 
@@ -60,7 +63,7 @@ def test_steuer_export_zip_enthaelt_belege_ohne_storno(projekt, monkeypatch, cap
 
     select = MagicMock()
     select.return_value.ask.return_value = "2026"
-    monkeypatch.setattr(reports.questionary, "select", select)
+    monkeypatch.setattr(questionary, "select", select)
 
     reports.steuer_export()
 
@@ -98,7 +101,7 @@ def test_steuer_export_ueberspringt_fehlende_belege(projekt, monkeypatch, capsys
 
     select = MagicMock()
     select.return_value.ask.return_value = "2026"
-    monkeypatch.setattr(reports.questionary, "select", select)
+    monkeypatch.setattr(questionary, "select", select)
 
     reports.steuer_export()   # darf nicht abstürzen
 
@@ -126,7 +129,7 @@ OFFEN = [{
 def test_zahlungserinnerung_ohne_ueberfaellige(projekt, monkeypatch):
     monkeypatch.setattr(reports, "ueberfaellige_rechnungen", list)
     confirm = MagicMock()
-    monkeypatch.setattr(reports.questionary, "confirm", confirm)
+    monkeypatch.setattr(questionary, "confirm", confirm)
 
     reports.zahlungserinnerung_pruefen()
     confirm.assert_not_called()
@@ -136,7 +139,7 @@ def test_zahlungserinnerung_abbruch_bei_bestaetigung(projekt, monkeypatch, capsy
     monkeypatch.setattr(reports, "ueberfaellige_rechnungen", lambda: OFFEN)
     confirm = MagicMock()
     confirm.return_value.ask.return_value = False
-    monkeypatch.setattr(reports.questionary, "confirm", confirm)
+    monkeypatch.setattr(questionary, "confirm", confirm)
 
     reports.zahlungserinnerung_pruefen()
     assert "ÜBERFÄLLIGE RECHNUNGEN" in capsys.readouterr().out
@@ -148,8 +151,8 @@ def test_zahlungserinnerung_erstellt_pdf(projekt, monkeypatch):
     confirm.return_value.ask.return_value = True
     select = MagicMock()
     select.return_value.ask.return_value = "2026-0002 | Mara Mustermann | 50.00 €"
-    monkeypatch.setattr(reports.questionary, "confirm", confirm)
-    monkeypatch.setattr(reports.questionary, "select", select)
+    monkeypatch.setattr(questionary, "confirm", confirm)
+    monkeypatch.setattr(questionary, "select", select)
 
     html_mock = MagicMock()
     monkeypatch.setattr(reports, "HTML", html_mock)
@@ -169,8 +172,8 @@ def test_zahlungserinnerung_meldet_fehlenden_patienten(projekt, monkeypatch, cap
     confirm.return_value.ask.return_value = True
     select = MagicMock()
     select.return_value.ask.return_value = "2026-0002 | Mara Mustermann | 50.00 €"
-    monkeypatch.setattr(reports.questionary, "confirm", confirm)
-    monkeypatch.setattr(reports.questionary, "select", select)
+    monkeypatch.setattr(questionary, "confirm", confirm)
+    monkeypatch.setattr(questionary, "select", select)
 
     reports.zahlungserinnerung_pruefen()
     assert "Patientendaten nicht gefunden" in capsys.readouterr().out
@@ -185,8 +188,9 @@ def test_steuer_export_leer_abgebrochen_und_ohne_aktive_rechnungen(
     projekt.rechnungen.write_text(RECHNUNGEN, encoding="utf-8")
     select = MagicMock()
     select.return_value.ask.return_value = None
-    monkeypatch.setattr(reports.questionary, "select", select)
-    reports.steuer_export()
+    monkeypatch.setattr(questionary, "select", select)
+    with pytest.raises(Abbruch):          # <-- ESC wird jetzt erwartet
+        reports.steuer_export()
 
     projekt.rechnungen.write_text(
         "rechnungsnummer;rechnungsdatum;behandlungstage;patient_id;patient_name;"
@@ -196,7 +200,7 @@ def test_steuer_export_leer_abgebrochen_und_ohne_aktive_rechnungen(
         encoding="utf-8",
     )
     select.return_value.ask.return_value = "2026"
-    reports.steuer_export()
+    reports.steuer_export()               # <-- dritter Teil bleibt normal
     assert "Keine aktiven Rechnungen für 2026" in capsys.readouterr().out
 
 
@@ -217,8 +221,8 @@ def test_status_aendern_bricht_bei_leerer_liste_ab(projekt, monkeypatch, capsys)
     projekt.rechnungen.write_text(RECHNUNGEN, encoding="utf-8")
     select = MagicMock()
     select.return_value.ask.return_value = None
-    monkeypatch.setattr(reports.questionary, "select", select)
-
-    reports.status_aendern()
+    monkeypatch.setattr(questionary, "select", select)
+    with pytest.raises(Abbruch):          # <-- dazwischen
+        reports.status_aendern()
     assert projekt.rechnungen.read_text(encoding="utf-8") == RECHNUNGEN
 

@@ -16,6 +16,7 @@ from reports import (
     zahlungserinnerung_pruefen,
 )
 from storage import dateien_pruefen
+from ui import Abbruch
 
 
 def main():
@@ -37,8 +38,6 @@ def main():
     args = parser.parse_args()
 
     # Halbautomatischer Check auf überfällige Rechnungen (außer beim reinen Syntax-Check)
-    if args.action != "check":
-        zahlungserinnerung_pruefen()
 
     action_map = {
         "neu": neue_rechnung,
@@ -51,40 +50,36 @@ def main():
         "check": dateien_pruefen,
         "export": steuer_export,
     }
-    if args.action:
-        action_map[args.action]()
-        return
-
-    while True:
-        wahl = questionary.select(
-            "GebüH-CLI – Hauptmenü:",
-            choices=[
-                questionary.Choice("Neue Rechnung erstellen", value="neu"),
-                questionary.Choice(
-                    "Rechnungsstatus ändern (bezahlt/offen)", value="status"
-                ),
-                questionary.Choice("Rechnungsverzeichnis anzeigen", value="liste"),
-                questionary.Choice(
-                    "Steuer-Export erstellen (CSV + ZIP)", value="export"
-                ),
-                questionary.Choice("Neuen Patienten anlegen", value="patient"),
-                questionary.Choice(
-                    "Neue Analogziffer / Beihilfesatz anlegen", value="analog"
-                ),
-                questionary.Choice(
-                    "Kernkatalog bearbeiten (gebueh_core.json)", value="core"
-                ),
-                questionary.Choice(
-                    "Praxisdaten bearbeiten (config.toml)", value="config"
-                ),
-                questionary.Choice("Syntax aller Dateien prüfen", value="check"),
-                questionary.Choice("Beenden", value="exit"),
-            ],
-        ).ask()
-        if not wahl or wahl == "exit":
-            break
-        action_map[wahl]()
+    try:
+        # Halbautomatischer Check auf überfällige Rechnungen (außer beim reinen Syntax-Check)
+        if args.action != "check":
+            zahlungserinnerung_pruefen()
+        if args.action:
+            action_map[args.action]()
+            return
+        while True:
+            wahl = questionary.select(
+                "GebüH-CLI – Hauptmenü:",
+                choices=[
+                    questionary.Choice("Neue Rechnung erstellen", value="neu"),
+                    questionary.Choice("Rechnungsstatus ändern (bezahlt/offen)", value="status"),
+                    questionary.Choice("Rechnungsverzeichnis anzeigen", value="liste"),
+                    questionary.Choice("Steuer-Export erstellen (CSV + ZIP)", value="export"),
+                    questionary.Choice("Neuen Patienten anlegen", value="patient"),
+                    questionary.Choice("Neue Analogziffer / Beihilfesatz anlegen", value="analog"),
+                    questionary.Choice("Kernkatalog bearbeiten (gebueh_core.json)", value="core"),
+                    questionary.Choice("Praxisdaten bearbeiten (config.toml)", value="config"),
+                    questionary.Choice("Syntax aller Dateien prüfen", value="check"),
+                    questionary.Choice("Beenden", value="exit"),
+                ],
+            ).ask()
+            if not wahl or wahl == "exit":
+                break
+            action_map[wahl]()
+    except Abbruch:
+        print("\nAbgebrochen — keine Daten geändert.")
 
 
 if __name__ == "__main__":
     main()
+

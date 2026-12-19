@@ -1,6 +1,7 @@
 import math
 
 import questionary
+from model import Patient
 
 
 def honorar_validieren(text: str):
@@ -19,7 +20,7 @@ def honorar_optional_validieren(text: str):
     return True if not text.strip() else honorar_validieren(text)
 
 
-def honorar_betrag_waehlen(patient: dict, praxis: dict) -> float | None:
+def honorar_betrag_waehlen(patient: Patient, praxis: dict) -> float | None:
     standardhonorar = float(praxis.get("sitzungshonorar", 125.00))
     patientenhonorar_text = patient.get("patientenhonorar", "").strip()
     patientenhonorar = (
@@ -55,3 +56,5 @@ def honorar_betrag_waehlen(patient: dict, praxis: dict) -> float | None:
     if betrag is None:
         return None
     return float(betrag.replace(",", "."))
+
+

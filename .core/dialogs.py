@@ -15,6 +15,7 @@ from docx.shared import Inches, Pt, RGBColor
 from gebueh import plausibilitaetspruefung
 from honorare import honorar_betrag_waehlen, honorar_optional_validieren
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from model import patient_aus_row
 from storage import (
     ANALOG_FILE,
     BASE_DIR,
@@ -30,6 +31,7 @@ from storage import (
     load_json,
     naechste_rechnungsnummer,
 )
+from ui import frage_ja_nein, frage_mehrfach, frage_text, frage_wahl
 from weasyprint import HTML
 
 
@@ -73,7 +75,9 @@ def logo_pfad_validieren(text: str):
     pfad_str = text.strip()
     if not pfad_str:
         return True
-    logo_full = BASE_DIR / pfad_str
+    logo_full = (BASE_DIR / pfad_str).resolve()
+    if not logo_full.is_relative_to(BASE_DIR.resolve()):
+        return f"Logo-Pfad muss innerhalb des Projektordners liegen: {pfad_str}"
     if not logo_full.exists() or not logo_full.is_file():
         return f"Datei nicht gefunden: {pfad_str}"
     if logo_full.suffix.lower() not in ERLAUBTE_LOGO_ENDUNGEN:
@@ -348,31 +352,30 @@ def erzeuge_docx_rechnung(
 
 def patient_anlegen() -> dict:
     patienten = load_csv(PATIENTEN_FILE)
-    next_id = f"P{len(patienten) + 1:03d}"
-    anrede = questionary.select("Anrede:", choices=["Frau", "Herr", "Divers", ""]).ask()
-    titel = questionary.text("Titel (optional, z. B. Dr.):").ask().strip()
-    vorname = questionary.text("Vorname:", validate=nicht_leer).ask().strip()
-    nachname = questionary.text("Nachname:", validate=nicht_leer).ask().strip()
-    geburtsdatum = (
-        questionary.text("Geburtsdatum (YYYY-MM-DD):", validate=nicht_leer)
-        .ask()
-        .strip()
-    )
-    co = questionary.text("Adresszusatz / c/o (optional):").ask().strip()
+    naechste = max(
+        (int(p["id"][1:]) for p in patienten
+        if p["id"].startswith("P") and p["id"][1:].isdigit()),
+        default=0,
+    ) + 1
+    next_id = f"P{naechste:03d}"
+    anrede = frage_wahl("Anrede:", choices=["Frau", "Herr", "Divers", ""])
+    titel = frage_text("Titel (optional, z. B. Dr.):")
+    vorname = frage_text("Vorname:", validate=nicht_leer)
+    nachname = frage_text("Nachname:", validate=nicht_leer)
+    geburtsdatum = (frage_text("Geburtsdatum (YYYY-MM-DD):", validate=nicht_leer))
+    co = frage_text("Adresszusatz / c/o (optional):")
     strasse = (
-        questionary.text("Straße & Hausnummer:", validate=nicht_leer).ask().strip()
+        frage_text("Straße & Hausnummer:", validate=nicht_leer)
     )
-    plz = questionary.text("PLZ:", validate=nicht_leer).ask().strip()
-    ort = questionary.text("Ort:", validate=nicht_leer).ask().strip()
-    tarif = questionary.select("Standard-Tarif:", choices=["gebueh", "honorar"]).ask()
+    plz = frage_text("PLZ:", validate=nicht_leer)
+    ort = frage_text("Ort:", validate=nicht_leer)
+    tarif = frage_wahl("Standard-Tarif:", choices=["gebueh", "honorar"])
     patientenhonorar = (
-        questionary.text(
+        frage_text(
             "Individuelles Patientenhonorar pro Sitzung (EUR, leer = Standardhonorar):",
             default="",
             validate=honorar_optional_validieren,
         )
-        .ask()
-        .strip()
     )
 
     row = {
@@ -390,7 +393,7 @@ def patient_anlegen() -> dict:
         "patientenhonorar": patientenhonorar,
     }
     append_csv(PATIENTEN_FILE, list(row.keys()), row)
-    print(f"✔ Patient {vorname} {nachname} ({next_id}) gespeichert.")
+    print(f"\n✔ Patient {next_id} ({vorname} {nachname}) angelegt.")
     return row
 
 
@@ -398,15 +401,15 @@ def neue_rechnung():
     cfg = load_config()
     praxis = cfg["praxis"]
     bank = cfg["bank"]
-    patienten = load_csv(PATIENTEN_FILE)
+    patienten = [patient_aus_row(r) for r in load_csv(PATIENTEN_FILE)]
+    # -> patienten: list[Patient]; patient["tarif"] ist garantiert "gebueh"/"honorar",
+    #    invalid Zeilen sind schon hier mit klarem Fehler ausgeschieden.
 
     choices = [
         f"{p['id']} | {p['nachname']}, {p['vorname']} ({p['tarif']})" for p in patienten
     ]
     choices.append("+ Neuen Patienten anlegen")
-    auswahl = questionary.select("Patient auswählen:", choices=choices).ask()
-    if not auswahl:
-        return
+    auswahl = frage_wahl("Patient auswählen:", choices=choices)
     if auswahl.startswith("+"):
         patient = patient_anlegen()
     else:
@@ -417,21 +420,19 @@ def neue_rechnung():
     if default_tarif not in ("gebueh", "honorar"):
         default_tarif = "honorar"
 
-    tarif = questionary.select(
+    tarif = frage_wahl(
         "Abrechnungsart (tarif):",
         choices=["gebueh", "honorar"],
         default=default_tarif,
-    ).ask()
+    )
 
     rechnungsdatum = (
-        questionary.text(
+        frage_text(
             "Rechnungsdatum (YYYY-MM-DD):", default=datetime.now().strftime("%Y-%m-%d")
         )
-        .ask()
-        .strip()
     )
     diagnose = (
-        questionary.text(
+        frage_text(
             "Diagnose / Befund (Pflichtfeld):",
             validate=lambda text: (
                 True
@@ -439,13 +440,11 @@ def neue_rechnung():
                 else "Bitte eine Diagnose oder einen Befund eingeben."
             ),
         )
-        .ask()
-        .strip()
     )
 
-    tage_raw = questionary.text(
+    tage_raw = frage_text(
         "Behandlungstag(e) (kommagetrennt, YYYY-MM-DD):", default=rechnungsdatum
-    ).ask()
+    )
     tage = [t.strip() for t in tage_raw.split(",") if t.strip()]
 
     positionen = []
@@ -457,12 +456,10 @@ def neue_rechnung():
             return
         default_leistung = praxis.get("honorar_leistung", "Osteopathische Behandlung")
         leistung_text = (
-            questionary.text(
+            frage_text(
                 "Leistungsbeschreibung:",
                 default=default_leistung,
             )
-            .ask()
-            .strip()
         )
 
         for tag in tage:
@@ -478,13 +475,13 @@ def neue_rechnung():
             )
     else:
         default_kat = cfg.get("system", {}).get("katalog", "gebueh_core.json")
-        katalog_wahl = questionary.select(
+        katalog_wahl = frage_wahl(
             "GebüH-Katalog:",
             choices=["gebueh_core.json", "gebueh_1985.json"],
             default=default_kat
             if default_kat in ["gebueh_core.json", "gebueh_1985.json"]
             else "gebueh_core.json",
-        ).ask()
+        )
         katalog_path = CORE_FILE if katalog_wahl == "gebueh_core.json" else FULL_FILE
         katalog = load_json(katalog_path)["ziffern"]
         analog_liste = load_json(ANALOG_FILE) if ANALOG_FILE.exists() else []
@@ -530,19 +527,17 @@ def neue_rechnung():
                             )
                         )
 
-                    gewaehlt = questionary.checkbox(
+                    gewaehlt = frage_mehrfach(
                         f"Leistungen am {tag} (Leertaste = wählen, Enter = weiter):",
                         choices=ziffern_choices,
-                    ).ask()
-                    if gewaehlt is None:
-                        return
+                    )
                     auswahl_pro_tag[tag] = gewaehlt
 
                     if idx == 0 and len(tage) > 1 and gewaehlt:
-                        uebernehmen_fuer_alle = questionary.confirm(
+                        uebernehmen_fuer_alle = frage_ja_nein(
                             f"Selbe Leistungen für alle weiteren {len(tage) - 1} Behandlungstag(e) übernehmen?",
                             default=True,
-                        ).ask()
+                        )
 
                 for typ, code in gewaehlt:
                     if typ == "gebueh":
@@ -589,14 +584,14 @@ def neue_rechnung():
             for w in warnungen:
                 print(f"  - {w}")
 
-            entscheidung = questionary.select(
+            entscheidung = frage_wahl(
                 "Wie möchtest du fortfahren?",
                 choices=[
                     "Auswahl korrigieren",
                     "Trotzdem fortfahren und Rechnung erstellen",
                     "Abbrechen",
                 ],
-            ).ask()
+            )
 
             if entscheidung == "Auswahl korrigieren":
                 continue
@@ -612,12 +607,10 @@ def neue_rechnung():
     praefix = bank.get("rechnungs_praefix") or f"{datetime.now().year}-"
     rechnungsnummer = naechste_rechnungsnummer(praefix)
     gesamtbetrag = sum(p["betrag"] for p in positionen)
+    analog_begruendungen = [p["begruendung"] for p in positionen if p.get("begruendung")]
 
     pdf_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.pdf"
     docx_datei = f"archiv/{rechnungsnummer}_{patient['nachname']}.docx"
-    analog_begruendungen = list(
-        dict.fromkeys(p["begruendung"] for p in positionen if p["begruendung"])
-    )
 
     # 1. GiroCode generieren
     qr_bytes = erzeuge_girocode_png_bytes(bank, rechnungsnummer, gesamtbetrag, praxis)
@@ -690,9 +683,7 @@ def neue_rechnung():
         "pdf_datei": pdf_datei,
     }
     append_csv(RECHNUNGEN_FILE, list(row.keys()), row)
-    print(
-        f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erfolgreich generiert:"
-    )
+    print(f"\n✔ Rechnung {rechnungsnummer} über {gesamtbetrag:.2f} € erfolgreich generiert:")
     print(f"  - PDF (Archiv):   {pdf_datei}")
     print(f"  - DOCX (Editierbar): {docx_datei}")
 
@@ -708,88 +699,68 @@ def config_bearbeiten():
         "\n--- Praxisdaten & Konfiguration bearbeiten (Enter übernimmt bestehenden Wert) ---"
     )
     praxis["name"] = (
-        questionary.text("Praxisname:", default=praxis.get("name", "")).ask().strip()
+        frage_text("Praxisname:", default=praxis.get("name", ""))
     )
     praxis["titel"] = (
-        questionary.text("Titel (optional):", default=praxis.get("titel", ""))
-        .ask()
-        .strip()
+        frage_text("Titel (optional):", default=praxis.get("titel", ""))
     )
     praxis["inhaber"] = (
-        questionary.text("Inhaber/in:", default=praxis.get("inhaber", "")).ask().strip()
+        frage_text("Inhaber/in:", default=praxis.get("inhaber", ""))
     )
     praxis["berufsbezeichnung"] = (
-        questionary.text(
+        frage_text(
             "Berufsbezeichnung:", default=praxis.get("berufsbezeichnung", "")
         )
-        .ask()
-        .strip()
     )
     praxis["co"] = (
-        questionary.text("c/o Zusatz (optional):", default=praxis.get("co", ""))
-        .ask()
-        .strip()
+        frage_text("c/o Zusatz (optional):", default=praxis.get("co", ""))
     )
     praxis["strasse"] = (
-        questionary.text("Straße & Hausnummer:", default=praxis.get("strasse", ""))
-        .ask()
-        .strip()
+        frage_text("Straße & Hausnummer:", default=praxis.get("strasse", ""))
     )
     praxis["plz"] = (
-        questionary.text("PLZ:", default=praxis.get("plz", ""), validate=nicht_leer)
-        .ask()
-        .strip()
+        frage_text("PLZ:", default=praxis.get("plz", ""), validate=nicht_leer)
     )
     praxis["ort"] = (
-        questionary.text("Ort:", default=praxis.get("ort", ""), validate=nicht_leer)
-        .ask()
-        .strip()
+        frage_text("Ort:", default=praxis.get("ort", ""), validate=nicht_leer)
     )
     praxis["plz_ort"] = f"{praxis['plz']} {praxis['ort']}".strip()
     praxis["telefon"] = (
-        questionary.text("Telefon:", default=praxis.get("telefon", "")).ask().strip()
+        frage_text("Telefon:", default=praxis.get("telefon", ""))
     )
     praxis["email"] = (
-        questionary.text("E-Mail:", default=praxis.get("email", "")).ask().strip()
+        frage_text("E-Mail:", default=praxis.get("email", ""))
     )
     praxis["web"] = (
-        questionary.text("Website:", default=praxis.get("web", "")).ask().strip()
+        frage_text("Website:", default=praxis.get("web", ""))
     )
     praxis["steuernummer"] = (
-        questionary.text("Steuernummer:", default=praxis.get("steuernummer", ""))
-        .ask()
-        .strip()
+        frage_text("Steuernummer:", default=praxis.get("steuernummer", ""))
     )
 
     # Design / Personalisierung
     praxis["logo_pfad"] = (
-        questionary.text(
+        frage_text(
             "Logo-Dateipfad (z. B. assets/logo.png, leer = kein Logo):",
             default=praxis.get("logo_pfad", ""),
             validate=logo_pfad_validieren,
         )
-        .ask()
-        .strip()
     )
     praxis["akzentfarbe"] = (
-        questionary.text(
+        frage_text(
             "Akzentfarbe (Hex-Code, z. B. #1a4f7c):",
             default=praxis.get("akzentfarbe", "#1a4f7c"),
         )
-        .ask()
-        .strip()
     )
     default_begr = praxis.get(
         "begruessung",
         "Sehr geehrte Damen und Herren,\nvielen Dank für Ihr Vertrauen. Nachfolgend stelle ich Ihnen die erbrachten Leistungen in Rechnung:",
     ).replace("\n", "\\n")
     praxis["begruessung"] = (
-        questionary.text(
+        frage_text(
             "Begrüßungstext auf der Rechnung (\\n für Zeilenumbruch):",
             default=default_begr,
         )
-        .ask()
-        .strip()
         .replace("\\n", "\n")
     )
 
@@ -798,91 +769,74 @@ def config_bearbeiten():
         "Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum angegebenen Fälligkeitsdatum.",
     ).replace("\n", "\\n")
     praxis["schlusstext"] = (
-        questionary.text(
+        frage_text(
             "Schlusstext / Zahlungsaufforderung (\\n für Zeilenumbruch):",
             default=default_schluss,
         )
-        .ask()
-        .strip()
         .replace("\\n", "\n")
     )
 
     praxis["sitzungshonorar"] = float(
-        questionary.text(
+        frage_text(
             "Standard-Sitzungshonorar (EUR):",
             default=f"{float(praxis.get('sitzungshonorar', 125.0)):.2f}",
         )
-        .ask()
         .replace(",", ".")
     )
     praxis["honorar_leistung"] = (
-        questionary.text(
+        frage_text(
             "Standard-Leistungstext (Honorar):",
             default=praxis.get("honorar_leistung", "Osteopathische Behandlung"),
         )
-        .ask()
-        .strip()
     )
 
     verbaende_str = (
-        questionary.text(
+        frage_text(
             "Verbände (kommagetrennt, optional):",
             default=", ".join(praxis.get("verbaende", [])),
         )
-        .ask()
-        .strip()
     )
     verbaende_list = [v.strip() for v in verbaende_str.split(",") if v.strip()]
     praxis["qualifikation_hinweis"] = (
-        questionary.text(
+        frage_text(
             "Qualifikations-/Gleichwertigkeitshinweis (optional):",
             default=praxis.get("qualifikation_hinweis", ""),
         )
-        .ask()
-        .strip()
     )
 
     bank["inhaber"] = (
-        questionary.text(
+        frage_text(
             "Kontoinhaber (leer = Praxisinhaber):",
             default=bank.get("inhaber", praxis.get("inhaber", "")),
         )
-        .ask()
-        .strip()
     )
     bank["bank_name"] = (
-        questionary.text("Bankname:", default=bank.get("bank_name", "")).ask().strip()
+        frage_text("Bankname:", default=bank.get("bank_name", ""))
     )
     iban_raw = (
-        questionary.text(
+        frage_text(
             "IBAN:", default=bank.get("iban", ""), validate=iban_validieren
         )
-        .ask()
         .replace(" ", "")
-        .strip()
         .upper()
     )
     # Optional in 4er-Blöcke formatieren für bessere Lesbarkeit auf der Rechnung
     bank["iban"] = " ".join(iban_raw[i : i + 4] for i in range(0, len(iban_raw), 4))
     bank["bic"] = (
-        questionary.text("BIC:", default=bank.get("bic", ""), validate=bic_validieren)
-        .ask()
+        frage_text("BIC:", default=bank.get("bic", ""), validate=bic_validieren)
         .replace(" ", "")
-        .strip()
         .upper()
     )
     bank["zahlungsziel_tage"] = int(
-        questionary.text(
+        frage_text(
             "Zahlungsziel (Tage):", default=str(bank.get("zahlungsziel_tage", 14))
-        ).ask()
+        )
     )
     bank["rechnungs_praefix"] = (
-        questionary.text(
+        frage_text(
             "Rechnungspräfix (leer = aktuelles Jahr):",
             default=bank.get("rechnungs_praefix", ""),
         )
-        .ask()
-        .strip()
     )
 
     def esc(val: str) -> str:
