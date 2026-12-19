@@ -6,3 +6,28 @@ Exec=__REPO_DIR__/gebueh.sh
 Icon=accessories-text-editor
 Terminal=false
 Categories=Office;Finance;
+Actions=neu;status;liste;export;patient;check;
+
+[Desktop Action neu]
+Name=Neue Rechnung erstellen
+Exec=__REPO_DIR__/gebueh.sh --action neu
+
+[Desktop Action status]
+Name=Rechnungsstatus ändern (bezahlt/offen)
+Exec=__REPO_DIR__/gebueh.sh --action status
+
+[Desktop Action liste]
+Name=Rechnungsverzeichnis anzeigen
+Exec=__REPO_DIR__/gebueh.sh --action liste
+
+[Desktop Action export]
+Name=Steuer-Export erstellen (CSV + ZIP)
+Exec=__REPO_DIR__/gebueh.sh --action export
+
+[Desktop Action patient]
+Name=Neuen Patienten anlegen
+Exec=__REPO_DIR__/gebueh.sh --action patient
+
+[Desktop Action check]
+Name=Syntax aller Dateien prüfen
+Exec=__REPO_DIR__/gebueh.sh --action check

@@ -15,8 +15,14 @@ DIALOG=$(sed -nE 's/^dialog[[:space:]]*=[[:space:]]*["'\'']?([^"'\'']+)["'\'']?.
 
 if [[ "${1:-}" == "--tui" ]]; then
     shift
+    if [ ! -t 0 ]; then       # ohne Terminal: erst eins spawnen
+        exec bash "$0" "$@"    # Re-Entry mit TTY-Kind-Terminal (Fallback-Kegel unten)
+    fi
     exec "$PYTHON" "$SCRIPT" "$@"
 elif [[ "$DIALOG" == "tui" ]]; then
+    if [ ! -t 0 ]; then
+        exec bash "$0" "$@"    # dito
+    fi
     exec "$PYTHON" "$SCRIPT" "$@"
 fi
 
@@ -58,17 +64,21 @@ elif [[ "$DIALOG" == "zenity" ]] && command -v zenity >/dev/null 2>&1; then
         "check" "Syntax aller Dateien prüfen") || exit 0
 fi
 
-if [ -t 0 ]; then
-    exec "$PYTHON" "$SCRIPT" ${ACTION:+--action "$ACTION"}
-else
+if [ ! -t 0 ]; then
+    INNER="\"$PYTHON\" \"$SCRIPT\" ${ACTION:+--action \"$ACTION\"}; RC=\$?; echo ''; read -r -p 'Enter drücken zum Schließen...'"
     if command -v konsole >/dev/null 2>&1; then
-        exec konsole --workdir "$REPO_DIR" -e bash -c "\"$PYTHON\" \"$SCRIPT\" ${ACTION:+--action \"$ACTION\"}; echo ''; read -r -p 'Enter drücken zum Schließen...'"
+        exec konsole --workdir "$REPO_DIR" -e bash -c "$INNER"
     fi
     for TERM_BIN in gnome-terminal xfce4-terminal alacritty kitty xterm; do
         if command -v "$TERM_BIN" >/dev/null 2>&1; then
-            exec "$TERM_BIN" -e "$PYTHON" "$SCRIPT" ${ACTION:+--action "$ACTION"}
+            case "$TERM_BIN" in
+                gnome-terminal) exec gnome-terminal -- bash -c "$INNER" ;;
+                *)              exec "$TERM_BIN" -e bash -c "$INNER" ;;
+            esac
         fi
     done
+    echo "✖ Kein Terminalprogramm gefunden (konsole/gnome-terminal/xfce4-terminal/...)." >&2
+    exit 1
 fi
 
 exit 0
