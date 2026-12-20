@@ -11,8 +11,8 @@ Legende: `[ ]` offen · `[x]` erledigt · `(S)`/`(M)`/`(L)` Aufwand
 ---
 
 ## v1.2.0 – Struktur & Wartbarkeit (S–M)
-Ziel: Pfade und Schnittstellen aufräumen, ohne das Nutzerverhalten anzufassen.
-Reines Minor-Release: Repo-intern, keine Nutzerdaten betroffen.
+Ziel: Pfade und Schnittstellen aufräumen, ohne das Nutzerverhalten anzufassen.  
+Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert.
 
 - [ ] `CHANGELOG.md` einführen, rückwirkend aus `git log` für 1.0.0–1.1.2 befüllen (S)
 - [ ] CI: `pytest` + `ruff` als Pflichtprüfung, Tag-Konvention `vX.Y.Z` (S)
@@ -45,17 +45,20 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
       - [ ] Fallback auf die bisherige generische Grußformel, wenn leer
       - [ ] Template-Escaping berücksichtigen, Test in `test_rechnung_integration.py`
 - [ ] **DOCX → ODT** umstellen (M)
-      - [ ] Writer auf `odfpy` umstellen (statt `python-docx`), Formatierung an `vorlage.html` angleichen; PDF-Weg über WeasyPrint bleibt unberührt
+      - [ ] Writer auf `odfpy` umstellen (neben `python-docx`, das nur per aktiver Anforderung ausgegeben wird), Formatierung an `vorlage.html` angleichen; PDF-Weg über WeasyPrint bleibt unberührt
       - [ ] suche nach einer Möglichkeit, die Rechnungsdaten zu muten (damit hier keine Diskrepanz zum gespeicherten PDF entsteht)
       - [ ] Entscheidung festhalten: DOCX nur noch als Option oder ganz raus – bei Wegfall unter `Changed` mit Hinweis aufführen
       - [ ] Alt-Dateien in `archiv/` bleiben gültig, keine Migration nötig
+      - [ ] Docx wird `Deprecated`
 - [ ] Grußformel personalisieren: aus `anrede`/`nachname` in patienten.csv (Feld existiert bereits), Fallback auf bisherigen Text (S)
 - [ ] Spalte „Ziffer/Code“ nur bei GebüH: DOCX-Tabelle und vorlage.html, Honorar-Positionen (`code: "—"`) prüfen (S)
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
 
 ---
+
 Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreiten sollte.
+
 ---
 
 ## v1.4.0 – Logging & Diagnose (M)
@@ -70,7 +73,7 @@ Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreit
 
 ## v1.5.0 – Auswertungen (M)
 Setzt v1.2.0 voraus (Dialogpaket), nutzt `reports.py` und `storage`.  
-Könnte auf 2.1 verschoben werden.
+<!-- Könnte auf 2.1 verschoben werden. -->
 
 - [ ] Auswertung über `rechnungen.csv`: Umsatz je Monat/Jahr, GebüH vs. Honorar, Zahlungsstatus, offene Summe je Patient (Felder sind vorhanden) (S)
 - [ ] eigener Dialog im Paket `core/dialogs/`, Menüpunkt im Hauptmenü (S)
@@ -95,6 +98,7 @@ Deshalb eine eigene Major-Version mit ausführlicher Release-Note.
 - [ ] `hex_to_rgb…`/Farb- und Logopfade aus `config.toml` über `paths.py` auflösen (S)
 - [ ] README: Abschnitt „Wo liegen meine Daten?“ mit allen Pfaden und „Upgrade von 1.x“ (S)
 - [ ] Deinstallation lässt Nutzerdaten standardmäßig stehen (S)
+- [ ] Docx wird entgültig abgeschaltet (S)
 
 **Abnahme:** frische Installation legt ausschließlich XDG-Pfade an
 
