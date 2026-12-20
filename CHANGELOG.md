@@ -32,10 +32,15 @@ Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
 ---
 
 ## [Unreleased]
+- Geändert: Tags v1/v1.1 zu v1.0.0/v1.1.0 normalisiert (Tag-Umbenennung, keine Codeänderung).
 
 ### Changed
 
-## [1.1.2] - 2026-12-18
+## [1.2.0] - 2026-12-18
+
+### Fixed
+
+## [1.1.2] - 2026-12-17
 
 ### Fixed
 
@@ -43,7 +48,12 @@ Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
 
 ### Fixed
 
+## [1.1.0] - 2026-12-12
+
+### Fixed
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
 - Erste stabile Version: GebüH- und Honorarrechnungen, PDF/DOCX-Export, GiroCode, Plausibilitätsprüfung, Offene-Posten-Verwaltung
+
