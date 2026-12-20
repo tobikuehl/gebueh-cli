@@ -1,4 +1,5 @@
 # ROADMAP – gebueh-cli
+Versionen werden beim Release vergeben; die hier genannte Nummer ist die erwartete, verbindlich ist das CHANGELOG.
 
 ## Konventionen
 - **SemVer** ab `v1.0.0`: MAJOR = Bruch von Oberfläche, `config.toml`-Schlüsseln, CSV-Schemata oder Ablageorten· MINOR = neue Funktionen, additiv· PATCH = Fixes.
@@ -10,7 +11,7 @@ Legende: `[ ]` offen · `[x]` erledigt · `(S)`/`(M)`/`(L)` Aufwand
 
 ---
 
-## v1.2.0 – Struktur & Wartbarkeit (S–M)
+## v1.3.0 – Struktur & Wartbarkeit (S–M)
 Ziel: Pfade und Schnittstellen aufräumen, ohne das Nutzerverhalten anzufassen.  
 Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert.
 
@@ -35,7 +36,7 @@ Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat u
 
 ---
 
-## v1.3.0 – Rechnungsausgabe bereinigen (S–M)
+## v1.4.0 – Rechnungsausgabe bereinigen (S–M)
 Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
 - [ ] Honorar-Rechnungen: Spalte **„Ziffer/Code“** weglassen (S)  
@@ -61,7 +62,7 @@ Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreit
 
 ---
 
-## v1.4.0 – Logging & Diagnose (M)
+## v1.5.0 – Logging & Diagnose (M)
 - [ ] `logging` aus der Standardbibliothek, Wurzel-Logger, Konfiguration in `config.toml` unter `[logging]` (`level`, optional Datei) (M)
 - [ ] Rotation (`RotatingFileHandler`), Schreibfehler brechen die App nicht ab (Fallback stderr)
 - [ ] Logdatei an neuem Ort (`~/.local/state/gebueh-cli/`) – additiv, damit bereits ein Testlauf der späteren Pfad-Auflösung
@@ -71,7 +72,7 @@ Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreit
 
 ---
 
-## v1.5.0 – Auswertungen (M)
+## v1.6.0 – Auswertungen (M)
 Setzt v1.2.0 voraus (Dialogpaket), nutzt `reports.py` und `storage`.  
 <!-- Könnte auf 2.1 verschoben werden. -->
 
