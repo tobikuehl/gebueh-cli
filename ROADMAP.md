@@ -27,6 +27,8 @@ Reines Minor-Release: Repo-intern, keine Nutzerdaten betroffen.
       - [ ] Geschäftslogik aus den Dialogen nach `honorare.py` / `gebueh.py` verschieben – Dialoge rufen nur auf
       - [ ] GiroCode-Erzeugung und `hex_to_rgb` an ihren fachlichen Ort (Rechnungs-Pipeline bzw. Template-Helfer) umziehen
       - [ ] öffentliche Aufrufe unverändert (`rechnung.main` merkt nichts)
+      - [ ] Config-Schreibseite absichern: `config_bearbeiten` schreibt TOML von Hand und verliert dabei Kommentare und unbekannte Schlüssel (z. B. künftiges `[logging]`) → Feldliste als einzige Quelle oder `tomli_w` (M) – Schlüsselnamen und Format bleiben unverändert
+      - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
 
 **Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar.
 
@@ -37,7 +39,7 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
 - [ ] Honorar-Rechnungen: Spalte **„Ziffer/Code“** weglassen (S)  
       GebüH-Rechnungen behalten sie, Honorar-Rechnungen nicht – Template-Abzweig in `vorlage.html`, Testfall ergänzen. Im Changelog unter `Changed` erwähnen.
-- [ ] **Begrüßung personalisieren** (S–M)
+- [ ] **Begrüßung personalisieren** (S)
       - [ ] neues optionales Feld in `patienten.csv` (z. B. `anrede`), additive Spaltenerweiterung – passt zum Append-Union-Mechanismus
       - [ ] Fallback auf die bisherige generische Grußformel, wenn leer
       - [ ] Template-Escaping berücksichtigen, Test in `test_rechnung_integration.py`
@@ -46,6 +48,8 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
       - [ ] suche nach einer Möglichkeit, die Rechnungsdaten zu muten (damit hier keine Diskrepanz zum gespeicherten PDF entsteht)
       - [ ] Entscheidung festhalten: DOCX nur noch als Option oder ganz raus – bei Wegfall unter `Changed` mit Hinweis aufführen
       - [ ] Alt-Dateien in `archiv/` bleiben gültig, keine Migration nötig
+- [ ] Grußformel personalisieren: aus `anrede`/`nachname` in patienten.csv (Feld existiert bereits), Fallback auf bisherigen Text (S)
+- [ ] Spalte „Ziffer/Code“ nur bei GebüH: DOCX-Tabelle und vorlage.html, Honorar-Positionen (`code: "—"`) prüfen (S)
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
 
@@ -59,6 +63,18 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
 **Abnahme:** ein Fehlerfall erzeugt einen Log-Eintrag mit Traceback, ohne personenbezogene Angaben.
 
+---
+
+## v1.5.0 – Auswertungen (M)
+Setzt v1.2.0 voraus (Dialogpaket), nutzt `reports.py` und `storage`.  
+Könnte auf 2.1 verschoben werden.
+
+- [ ] Auswertung über `rechnungen.csv`: Umsatz je Monat/Jahr, GebüH vs. Honorar, Zahlungsstatus, offene Summe je Patient (Felder sind vorhanden) (S)
+- [ ] eigener Dialog im Paket `core/dialogs/`, Menüpunkt im Hauptmenü (S)
+- [ ] optionaler CSV-Export der Auswertung (Excel-sicher wie Steuer-Export) (S)
+- [ ] nur lesende Zugriffe, keine Änderung an Bestandsdaten (S)
+
+---
 ---
 
 ## v2.0.0 – XDG-Trennung & Migration (L) · BREAKING
@@ -95,6 +111,9 @@ Baut auf `paths.py` und der gewonnenen Übersicht auf.
       Hinweis analog zur IBAN-Prüfung. Achtung: Die Steuernummer hat keine bundesweit einheitliche Prüfziffer – nur Format-/Plausibilitätswarnung, kein harter Block
 - [ ] **Format-Vorschau Rechnungsnummer** (S):  
       Präfix + nächste Nummer vor der Rechnungsanlage anzeigen, ohne den Nummernkreis zu verbrauchen
+- [ ] **Visualisierung der statistischen Daten** (M):  
+      Stelle die statistisch erhobenen Daten dar. Zweck: Identifizierung von Schwachstellen der eigenen Abläufe.  
+      Konkretere Ideen tba.
 
 ---
 
