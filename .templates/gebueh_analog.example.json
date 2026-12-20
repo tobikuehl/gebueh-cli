@@ -1,26 +1,42 @@
 [
   {
     "code": "A1",
-    "analog_zu": "21.1",
+    "analog_zu": "13.1",
     "ist_analog": true,
-    "beschreibung": "Dry Needling (myofasziale Triggerpunkt-Nadelung) analog Ziffer 21.1",
-    "betrag": 26.00,
-    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand (myofasziale Triggerpunktbehandlung mittels steriler Einmalnadeln)."
+    "beschreibung": "Infrarotthermographie (IRT): Messung der Hauttemperatur, Einzelmessung bzw. Messreihe mit Auswertung, analog Ziffer 13.1",
+    "betrag": 31.00,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand. Art und Zweck der Untersuchung sind anzugeben; der Rahmen reicht bis zum Höchstsatz der Bezugsziffer."
   },
   {
     "code": "A2",
-    "analog_zu": "34.1",
+    "analog_zu": "15.1",
     "ist_analog": true,
-    "beschreibung": "Kraniosakrale / viszerale osteopathische Behandlung analog Ziffer 34.1",
-    "betrag": 21.00,
-    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand."
+    "beschreibung": "Thermographische Bilddokumentation (Infrarotaufnahme) zu diagnostischen Zwecken, je Aufnahme bzw. Serie, analog Ziffer 15.1",
+    "betrag": 15.50,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand. Nur zusätzlich zur Messung (A1), wenn eine Bilddokumentation erstellt und ausgegeben wird; nicht doppelt für denselben Aufwand."
   },
   {
-    "code": "34.1-BH",
-    "analog_zu": "34.1",
-    "ist_analog": false,
-    "beschreibung": "Osteopathische Behandlung der Wirbelsäule",
-    "betrag": 12.50,
-    "begruendung": ""
+    "code": "A3",
+    "analog_zu": "20.6",
+    "ist_analog": true,
+    "beschreibung": "Manuelle Lymphdrainage (Teil- oder Ganzbehandlung), analog Ziffer 20.6",
+    "betrag": 20.50,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand. Rückfalloption, da die Lymphdrainage bereits in Ziffer 20.6 (Sondermassagen) enthalten ist; nur verwenden, wenn der Kostenträger die Nennung der konkreten Methode verlangt."
+  },
+  {
+    "code": "A4",
+    "analog_zu": "21.1",
+    "ist_analog": true,
+    "beschreibung": "Dry Needling (myofasziale Triggerpunkt-Nadelung) mit sterilen Einmalnadeln, ohne Pulsdiagnose, analog Ziffer 21.1",
+    "betrag": 26.00,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand (myofasziale Triggerpunktbehandlung mittels steriler Einmalnadeln). Die Pulsdiagnose entfällt, daher eher im unteren bis mittleren Bereich des Rahmens; Materialkosten für Einmalnadeln nicht gesondert berechnungsfähig."
+  },
+  {
+    "code": "A5",
+    "analog_zu": "21.2",
+    "ist_analog": true,
+    "beschreibung": "Triggerpunkt-Injektion bzw. -Quaddelung mit Lokalanästhetikum (z. B. Lidocain) im Rahmen der Neuraltherapie, je Sitzung, analog Ziffer 21.2",
+    "betrag": 15.50,
+    "begruendung": "Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand. Vertretbar, weil ein Großteil der Triggerpunkte mit Akupunkturpunkten überlappt; bei segmentgezielter Injektion nach Huneke ist Ziffer 25.6 vorzuziehen, bei reiner Quaddelung Ziffer 25.4. Medikamentenkosten als Auslage gesondert ausweisen."
   }
 ]

@@ -1,249 +1,430 @@
 {
   "meta": {
-    "titel": "GebüH 1985 – Kernkatalog (Allgemein, Physikalisch, Akupunktur, Osteopathie/Chiropraktik, Psychotherapie)",
+    "titel": "Gebührenverzeichnis für Heilpraktiker (GebüH 85/2002) – Auszug für das Profil Osteopathie / Heilpraktiker / Physiotherapie",
     "waehrung": "EUR",
-    "version": "1985-core"
+    "version": "1985/2002",
+    "quelle": "Fachverband Deutscher Heilpraktiker, GebueH 85/2002"
   },
   "ziffern": {
     "1": {
-      "abschnitt": "1. Allgemeine Leistungen",
-      "beschreibung": "Die erste eingehende Untersuchung einschließlich Beratung",
-      "min": 12.50,
-      "max": 26.00,
-      "ausschluss_gleicher_tag": ["2", "3", "4", "5", "19.1", "19.2"],
-      "max_pro_fall": 1,
-      "hinweis": "Nur einmal im Behandlungsfall (innerhalb von 6 Monaten) berechnungsfähig."
-    },
-    "2": {
-      "abschnitt": "1. Allgemeine Leistungen",
-      "beschreibung": "Durchführung des Heilplans, Untersuchung und Beratung",
-      "min": 5.50,
-      "max": 10.50,
-      "ausschluss_gleicher_tag": ["1", "3", "4", "5", "19.1", "19.2"],
-      "max_pro_fall": null,
-      "hinweis": "Nicht mehr als zweimal wöchentlich ohne besondere Begründung."
-    },
-    "3": {
-      "abschnitt": "1. Allgemeine Leistungen",
-      "beschreibung": "Eingehende Beratung, die das gewöhnliche Maß übersteigt (auch mit Untersuchung)",
-      "min": 9.00,
-      "max": 15.50,
-      "ausschluss_gleicher_tag": ["1", "2", "4", "5", "19.1", "19.2"],
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Eingehende, das gewöhnliche Maß übersteigende Untersuchung",
+      "min": 12.30,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": ["14.1", "14.9"],
       "max_pro_fall": null,
       "hinweis": ""
     },
+    "3": {
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Kurze Information, auch mittels Fernsprecher, oder Ausstellung einer Wiederholungsverordnung, als einzige Leistung pro Inanspruchnahme des Heilpraktikers",
+      "min": null,
+      "max": 4.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Nur als einzige Leistung je Inanspruchnahme berechnungsfähig."
+    },
     "4": {
-      "abschnitt": "1. Allgemeine Leistungen",
-      "beschreibung": "Eingehende Untersuchung, die das gewöhnliche Maß übersteigt",
-      "min": 10.50,
-      "max": 20.50,
-      "ausschluss_gleicher_tag": ["1", "2", "3", "5", "19.1", "19.2"],
-      "max_pro_fall": 1,
-      "hinweis": "Nur einmal im Krankheitsfall (innerhalb von 6 Monaten)."
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Eingehende Beratung, die das gewöhnliche Maß übersteigt, von mindestens 10 Minuten Dauer, gegebenenfalls einschließlich einer Untersuchung",
+      "min": 16.40,
+      "max": 22.00,
+      "ausschluss_gleicher_tag": ["14.1", "14.9"],
+      "max_pro_fall": null,
+      "hinweis": "Wird in der Regel als alleinige Leistung erstattet oder im Zusammenhang mit einer Leistung nach Ziffer 1 oder 17.1."
     },
     "5": {
-      "abschnitt": "1. Allgemeine Leistungen",
-      "beschreibung": "Kurze Beratung, auch fernmündlich",
-      "min": 4.50,
-      "max": 7.50,
-      "ausschluss_alle_anderen": true,
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Beratung, auch mittels Fernsprecher, gegebenenfalls einschließlich einer kurzen Untersuchung",
+      "min": 8.20,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": 1,
+      "hinweis": "Wird nur einmal pro Behandlungsfall neben einer anderen Leistung von der privaten Krankenversicherung oder der Beihilfe erstattet."
+    },
+    "6": {
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Für die gleichen Leistungen wie unter Ziffer 5, jedoch außerhalb der normalen Sprechstundenzeit",
+      "min": 17.00,
+      "max": 24.50,
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
-      "hinweis": "Nicht neben anderen Leistungen am selben Tag berechnungsfähig."
+      "hinweis": "Anmerkung siehe Ziffer 8."
+    },
+    "7": {
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Für die gleichen Leistungen wie unter Ziffer 5, jedoch bei Nacht, zwischen 20 und 7 Uhr",
+      "min": 19.50,
+      "max": 28.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Anmerkung siehe Ziffer 8."
+    },
+    "8": {
+      "abschnitt": "1-10 Allgemeine Leistungen",
+      "beschreibung": "Für die gleichen Leistungen wie unter Ziffer 5, jedoch sonn- und feiertags",
+      "min": 15.40,
+      "max": 27.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Als allgemeine Sprechstunde gilt die durch Aushang festgesetzte Zeit, selbst wenn sie nach 20 Uhr festgesetzt ist. Eine Berechnung des Honorars nach Ziffer 6 bis 8 kann nur erfolgen, wenn die Beratung außerhalb der festgesetzten Zeit stattfand und der Patient nicht schon vor Ablauf derselben im Wartezimmer anwesend war. Ebenso können für Sonn- und Feiertage nicht die erhöhten Honorare berechnet werden, wenn der Heilpraktiker gewohnheitsmäßig an Sonn- und Feiertagen Sprechstunden hält."
+    },
+    "9.1": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 9 Hausbesuch, einschließlich Beratung",
+      "beschreibung": "Hausbesuch, einschließlich Beratung – bei Tag",
+      "min": 21.50,
+      "max": 29.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "9.2": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 9 Hausbesuch, einschließlich Beratung",
+      "beschreibung": "Hausbesuch, einschließlich Beratung – in dringenden Fällen (Eilbesuch, sofort ausgeführt)",
+      "min": 24.00,
+      "max": 32.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "9.3": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 9 Hausbesuch, einschließlich Beratung",
+      "beschreibung": "Hausbesuch, einschließlich Beratung – bei Nacht und an Sonn- und Feiertagen",
+      "min": 27.50,
+      "max": 36.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
     },
     "10.1": {
-      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
-      "beschreibung": "Kurze Bescheinigung oder kurzes Zeugnis",
-      "min": 4.50,
-      "max": 8.00,
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Wegegeld bei Entfernung bis 2 km: für jede angefangene Stunde bei Tag",
+      "min": null,
+      "max": 5.50,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "10.2": {
-      "abschnitt": "3. Berichte, Gutachten, Bescheinigungen",
-      "beschreibung": "Ausführlicher schriftlicher Krankheits- und Befundbericht",
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Wegegeld bei Entfernung bis 2 km: für jede angefangene Stunde bei Nacht",
+      "min": null,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.3": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Wegegeld bei Entfernung von 2 bis 25 km: Erstattung der Auslagen für öffentliche Verkehrsmittel",
+      "min": null,
+      "max": null,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Kein fester Betrag; Ersatz der tatsächlichen Auslagen."
+    },
+    "10.4": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Wegegeld bei Entfernung von 2 bis 25 km: besondere Vereinbarung mit dem Patienten, wie Gestellung eines Transportmittels",
+      "min": null,
+      "max": null,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Kein fester Betrag; Anspruch nur auf Vergütung der Zeitversäumnis."
+    },
+    "10.5": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Benutzung des eigenen Fahrzeugs: pro zurückgelegten Kilometer bei Tag",
+      "min": null,
+      "max": 1.25,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.6": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Benutzung des eigenen Fahrzeugs: pro zurückgelegten Kilometer bei Nacht",
+      "min": null,
+      "max": 2.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "10.7": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Fernbesuch von über 25 km Entfernung zwischen Praxis- und Besuchsort: Reisekosten pro Kilometer",
+      "min": null,
+      "max": 0.25,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Die Wegekilometer werden nach dem jeweils günstigsten benutzbaren Fahrtweg berechnet. Besucht der Heilpraktiker mehrere Patienten bei einer Besuchsfahrt, werden die Fahrkosten entsprechend ausgeteilt."
+    },
+    "10.8": {
+      "abschnitt": "1-10 Allgemeine Leistungen – 10 Nebengebühren für Hausbesuche",
+      "beschreibung": "Krankenbesuch als Reise von mehr als 6 Stunden Dauer: Zeitaufwand pro Stunde Reisezeit",
       "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Anstelle des Wegegeldes können die tatsächlich entstandenen Reisekosten berechnet werden; der Patient ist hiervon vorher in Kenntnis zu setzen."
+    },
+    "11.1": {
+      "abschnitt": "11 Schriftliche Auslassungen und Krankheitsbescheinigungen",
+      "beschreibung": "Kurze Krankheitsbescheinigung oder Brief im Interesse des Patienten",
+      "min": 3.60,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "11.2": {
+      "abschnitt": "11 Schriftliche Auslassungen und Krankheitsbescheinigungen",
+      "beschreibung": "Ausführlicher Krankheitsbericht oder Gutachten (DIN A4 engzeilig maschinengeschrieben)",
+      "min": 10.30,
       "max": 20.50,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
-    "11.1": {
-      "abschnitt": "4. Spezialuntersuchungen",
-      "beschreibung": "Eingehende neurologische Untersuchung",
-      "min": 10.50,
-      "max": 18.00,
+    "17.1": {
+      "abschnitt": "17 Neurologische Untersuchungen",
+      "beschreibung": "Neurologische Untersuchung",
+      "min": 5.20,
+      "max": 26.00,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
-      "hinweis": ""
-    },
-    "19.1": {
-      "abschnitt": "12. Psychotherapie",
-      "beschreibung": "Psychotherapie (Dauer 50 bis 90 Minuten)",
-      "min": 26.00,
-      "max": 46.00,
-      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.2"],
-      "max_pro_fall": null,
-      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.2 aus."
-    },
-    "19.2": {
-      "abschnitt": "12. Psychotherapie",
-      "beschreibung": "Psychotherapeutische Behandlung / Beratung (Dauer 20 bis 50 Minuten)",
-      "min": 13.00,
-      "max": 23.00,
-      "ausschluss_gleicher_tag": ["1", "2", "3", "4", "5", "19.1"],
-      "max_pro_fall": null,
-      "hinweis": "Schließt am selben Tag Beratungs- und Untersuchungsziffern (1-5) sowie 19.1 aus."
-    },
-    "19.4": {
-      "abschnitt": "12. Psychotherapie",
-      "beschreibung": "Autogenes Training / Hypnose / Entspannungsverfahren (Einzelbehandlung)",
-      "min": 13.00,
-      "max": 23.00,
-      "ausschluss_gleicher_tag": [],
-      "max_pro_fall": null,
-      "hinweis": ""
+      "hinweis": "Die neurologische Untersuchung wird grundsätzlich nur durchgeführt, wenn sie für den Heilzweck, für die Sicherung der Diagnose oder für die Beobachtung des Heilungsverlaufes erforderlich erscheint. Keine Ausschlussregel gegen die Ziffern 1, 4, 34.x und 35.x."
     },
     "20.1": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Teilmassage (einzelner Körperteile)",
-      "min": 6.50,
-      "max": 10.50,
-      "ausschluss_gleicher_tag": ["20.2"],
-      "max_pro_fall": null,
-      "hinweis": ""
-    },
-    "20.2": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Ganzmassage",
-      "min": 10.50,
-      "max": 18.00,
-      "ausschluss_gleicher_tag": ["20.1"],
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Atemtherapeutische Behandlungsverfahren",
+      "min": 13.00,
+      "max": 31.00,
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "20.3": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Bindegewebsmassage oder Segmentmassage",
-      "min": 9.00,
-      "max": 15.50,
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Bindegewebsmassage",
+      "min": 8.00,
+      "max": 20.50,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "20.4": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Manuelle Lymphdrainage (Teil- oder Ganzbehandlung)",
-      "min": 13.00,
-      "max": 23.00,
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Teilmassage (Massage einzelner Körperteile)",
+      "min": 5.50,
+      "max": 10.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.5": {
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Großmassage",
+      "min": 10.50,
+      "max": 18.00,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "20.6": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Krankengymnastische Einzelbehandlung / Bewegungsübungen",
-      "min": 9.00,
-      "max": 15.50,
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Sondermassagen: Unterwasserdruckstrahlmassage, Lymphdrainage, Schrägbettbehandlung u. a.",
+      "min": 10.50,
+      "max": 20.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "20.7": {
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Behandlung mit physikalischen oder medico-mechanischen Apparaten",
+      "min": 10.50,
+      "max": 26.00,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "20.8": {
-      "abschnitt": "13. Physikalische Therapie",
-      "beschreibung": "Wärmepackung (Fango, Moor, Paraffin, Heublumen) oder Kaltpackung",
-      "min": 6.50,
-      "max": 10.50,
+      "abschnitt": "18-23 Spezielle Behandlungen – 20 Atemtherapie, Massagen",
+      "beschreibung": "Einreibungen zu therapeutischen Zwecken in die Haut",
+      "min": 5.50,
+      "max": 8.00,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
-    "21.1": {
-      "abschnitt": "14. Akupunktur",
-      "beschreibung": "Akupunktur (Nadelung einschließlich Puls- und Zungendiagnostik)",
-      "min": 13.00,
-      "max": 26.00,
-      "ausschluss_gleicher_tag": ["21.2"],
-      "max_pro_fall": null,
-      "hinweis": ""
-    },
-    "21.2": {
-      "abschnitt": "14. Akupunktur",
-      "beschreibung": "Ohrakupunktur oder Akupunktur mit Dauernadeln / Laserakupunktur",
-      "min": 10.50,
-      "max": 20.50,
-      "ausschluss_gleicher_tag": ["21.1"],
-      "max_pro_fall": null,
-      "hinweis": ""
-    },
-    "21.3": {
-      "abschnitt": "14. Akupunktur",
-      "beschreibung": "Moxibustion (Beifuß-Wärmebehandlung)",
-      "min": 6.50,
-      "max": 10.50,
+    "25.1": {
+      "abschnitt": "24-30 Blutentnahmen, Injektionen, Infusionen, Hautableitungsverfahren – 25 Injektionen, Infusionen",
+      "beschreibung": "Injektion, subkutan",
+      "min": null,
+      "max": 5.20,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
-    "27.1": {
-      "abschnitt": "20. Ausleitende Verfahren",
-      "beschreibung": "Trockenes Schröpfen oder Schröpfkopfmassage",
-      "min": 6.50,
-      "max": 10.50,
-      "ausschluss_gleicher_tag": ["27.2"],
+    "25.2": {
+      "abschnitt": "24-30 Blutentnahmen, Injektionen, Infusionen, Hautableitungsverfahren – 25 Injektionen, Infusionen",
+      "beschreibung": "Injektion, intramuskulär",
+      "min": null,
+      "max": 5.20,
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
-    "27.2": {
-      "abschnitt": "20. Ausleitende Verfahren",
-      "beschreibung": "Blutiges Schröpfen",
-      "min": 9.00,
+    "25.4": {
+      "abschnitt": "24-30 Blutentnahmen, Injektionen, Infusionen, Hautableitungsverfahren – 25 Injektionen, Infusionen",
+      "beschreibung": "Intrakutane Reiztherapie (Quaddelbehandlung), pro Sitzung",
+      "min": 7.20,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "25.5": {
+      "abschnitt": "24-30 Blutentnahmen, Injektionen, Infusionen, Hautableitungsverfahren – 25 Injektionen, Infusionen",
+      "beschreibung": "Injektion, intraartikulär",
+      "min": 5.20,
       "max": 15.50,
-      "ausschluss_gleicher_tag": ["27.1"],
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
+    },
+    "25.6": {
+      "abschnitt": "24-30 Blutentnahmen, Injektionen, Infusionen, Hautableitungsverfahren – 25 Injektionen, Infusionen",
+      "beschreibung": "Neural- oder segmentgezielte Injektionen nach Huneke",
+      "min": 7.70,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "33.1": {
+      "abschnitt": "Wundversorgung, Verbände und Verwandtes – 33 Verbände (außer zur Wundbehandlung)",
+      "beschreibung": "Verbände, jedes Mal",
+      "min": 5.20,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Materialien kommen zum Gestehungspreis zur Berechnung."
+    },
+    "33.2": {
+      "abschnitt": "Wundversorgung, Verbände und Verwandtes – 33 Verbände (außer zur Wundbehandlung)",
+      "beschreibung": "Elastische Stütz-, Tape- oder Pflasterverbände",
+      "min": 5.20,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Materialien kommen zum Gestehungspreis zur Berechnung."
+    },
+    "33.3": {
+      "abschnitt": "Wundversorgung, Verbände und Verwandtes – 33 Verbände (außer zur Wundbehandlung)",
+      "beschreibung": "Kompressions- oder Zinkleimverband",
+      "min": 5.20,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Materialien kommen zum Gestehungspreis zur Berechnung."
     },
     "34.1": {
-      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
-      "beschreibung": "Osteopathische Behandlung der Wirbelsäule",
-      "min": 12.50,
-      "max": 21.00,
-      "ausschluss_gleicher_tag": ["34.2"],
-      "max_pro_fall": null,
-      "hinweis": "Nicht neben Ziffer 34.2 am selben Tag berechnungsfähig."
-    },
-    "34.2": {
-      "abschnitt": "27. Chiropraktik / Osteopathie der Wirbelsäule",
-      "beschreibung": "Gezielter chiropraktischer Eingriff an der Wirbelsäule",
-      "min": 15.50,
-      "max": 26.00,
-      "ausschluss_gleicher_tag": ["34.1"],
-      "max_pro_fall": null,
-      "hinweis": "Nicht neben Ziffer 34.1 am selben Tag berechnungsfähig."
-    },
-    "35.1": {
-      "abschnitt": "28. Gelenkbehandlungen",
-      "beschreibung": "Osteopathische oder chiropraktische Behandlung eines oder mehrerer Gelenke",
+      "abschnitt": "34 Gelenk- und Wirbelsäulenbehandlung",
+      "beschreibung": "Chiropraktische Behandlung",
       "min": 10.50,
       "max": 18.00,
-      "ausschluss_gleicher_tag": ["35.2"],
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "34.2": {
+      "abschnitt": "34 Gelenk- und Wirbelsäulenbehandlung",
+      "beschreibung": "Gezielter chiropraktischer Eingriff an der Wirbelsäule",
+      "min": 15.40,
+      "max": 19.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": "Bei einem mehr als dreimaligen gezielten Eingriff an der Wirbelsäule pro Behandlungsfall kann der Leistungsträger eine Begründung verlangen."
+    },
+    "35.1": {
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung des Unterkiefers",
+      "min": 7.70,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
     "35.2": {
-      "abschnitt": "28. Gelenkbehandlungen",
-      "beschreibung": "Mobilisation oder Reposition eines Gelenks",
-      "min": 13.00,
-      "max": 23.00,
-      "ausschluss_gleicher_tag": ["35.1"],
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung der Schultergelenke",
+      "min": 15.40,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
     },
-    "36": {
-      "abschnitt": "29. Verbände und Taping",
-      "beschreibung": "Anlegen eines Stütz-, Kompressions- oder Tapeverbandes (zuzüglich Materialkosten)",
+    "35.3": {
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung der Handgelenke, der Oberschenkel, der Unterschenkel, der Vorderarme und der Fußgelenke",
+      "min": 15.40,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "35.4": {
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung der Schlüsselbeine und der Kniegelenke",
+      "min": 5.20,
+      "max": 15.50,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "35.5": {
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung der Daumen",
+      "min": 5.20,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "35.6": {
+      "abschnitt": "35 Osteopathische Behandlung",
+      "beschreibung": "Osteopathische Behandlung der Finger und Zehen",
+      "min": 5.20,
+      "max": 13.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "39.9": {
+      "abschnitt": "39 Elektro-physikalische Heilmethoden",
+      "beschreibung": "Langwellenbehandlung (Diathermie), Kurzwellen- und Mikrowellenbehandlung",
+      "min": 8.00,
+      "max": 18.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "39.12": {
+      "abschnitt": "39 Elektro-physikalische Heilmethoden",
+      "beschreibung": "Niederfrequente Reizstromtherapie, z. B. Jono-Modulator",
       "min": 5.50,
-      "max": 10.50,
+      "max": 26.00,
+      "ausschluss_gleicher_tag": [],
+      "max_pro_fall": null,
+      "hinweis": ""
+    },
+    "39.13": {
+      "abschnitt": "39 Elektro-physikalische Heilmethoden",
+      "beschreibung": "Ultraschall-Behandlung",
+      "min": 5.50,
+      "max": 15.50,
       "ausschluss_gleicher_tag": [],
       "max_pro_fall": null,
       "hinweis": ""
