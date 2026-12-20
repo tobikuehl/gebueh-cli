@@ -29,6 +29,7 @@ Reines Minor-Release: Repo-intern, keine Nutzerdaten betroffen.
       - [ ] öffentliche Aufrufe unverändert (`rechnung.main` merkt nichts)
       - [ ] Config-Schreibseite absichern: `config_bearbeiten` schreibt TOML von Hand und verliert dabei Kommentare und unbekannte Schlüssel (z. B. künftiges `[logging]`) → Feldliste als einzige Quelle oder `tomli_w` (M) – Schlüsselnamen und Format bleiben unverändert
       - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
+      - [ ] akzentfarbe mit Validator und Normalisierung, Anzeige des Werts im Dialog
 
 **Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar.
 
@@ -53,6 +54,8 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
 
+---
+Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreiten sollte.
 ---
 
 ## v1.4.0 – Logging & Diagnose (M)
@@ -103,8 +106,6 @@ Deshalb eine eigene Major-Version mit ausführlicher Release-Note.
 ## v2.1.0 – Komfort & Validierung (M)
 Baut auf `paths.py` und der gewonnenen Übersicht auf.
 
-- [ ] **Akzentfarbe**: Hex-Code neben der Farbwahl anzeigen (S)  
-      Eingabe prüfen und normalisieren (`#RRGGBB`), damit die Anzeige verlässlich ist
 - [ ] **Logo-Auswahl grafisch** (M):  
       Dateidialog bzw. Auswahl aus einem Logo-Ordner unter XDG-Daten, Vorschau in der Terminal-/kdialog-Umgebung
 - [ ] **Steuernummer formatprüfen** (M):  
