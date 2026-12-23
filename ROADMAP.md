@@ -1,3 +1,4 @@
+@ -1,140 +0,0 @@
 # ROADMAP – gebueh-cli
 Versionen werden beim Release vergeben; die hier genannte Nummer ist die erwartete, verbindlich ist das CHANGELOG.
 
@@ -34,8 +35,6 @@ Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat u
 
 **Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar.
 
----
-
 ## v1.4.0 – Rechnungsausgabe bereinigen (S–M)
 Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
@@ -55,8 +54,6 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 - [ ] Spalte „Ziffer/Code“ nur bei GebüH: DOCX-Tabelle und vorlage.html, Honorar-Positionen (`code: "—"`) prüfen (S)
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
-
----
 
 Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreiten sollte.
 
@@ -81,7 +78,6 @@ Setzt v1.2.0 voraus (Dialogpaket), nutzt `reports.py` und `storage`.
 - [ ] optionaler CSV-Export der Auswertung (Excel-sicher wie Steuer-Export) (S)
 - [ ] nur lesende Zugriffe, keine Änderung an Bestandsdaten (S)
 
----
 ---
 
 ## v2.0.0 – XDG-Trennung & Migration (L) · BREAKING
@@ -108,7 +104,8 @@ Deshalb eine eigene Major-Version mit ausführlicher Release-Note.
 
 ---
 
-## v2.1.0 – Komfort & Validierung (M)
+## Backlog
+### Komfort & Validierung (M)
 Baut auf `paths.py` und der gewonnenen Übersicht auf.
 
 - [ ] **Logo-Auswahl grafisch** (M):  
@@ -121,20 +118,20 @@ Baut auf `paths.py` und der gewonnenen Übersicht auf.
       Stelle die statistisch erhobenen Daten dar. Zweck: Identifizierung von Schwachstellen der eigenen Abläufe.  
       Konkretere Ideen tba.
 
----
+### Daten-Verwaltung
+- [ ] Template-Import: Hier kann das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`
+- [ ] Format-Vereinheitlichung von `gebueh_core` und `gebueh_analog`
 
-## v2.2.0 – Dokumentation im Betrieb (M)
+### Dokumentation im Betrieb (M)
 - [ ] README überarbeiten (Installation, täglicher Ablauf, Datenpfade, FAQ) (M)
 - [ ] Hilfe aus der Anwendung heraus abrufbar, offline (S–M)
       - [ ] Hilfe-Ansicht im TUI-Menü und als Desktop-Eintrag
       - [ ] Kurzreferenz zu GebüH-Plausibilität, Analogziffern, Honoraren
 - [ ] optional: Man-Page aus derselben Quelle erzeugen (S)
 
----
-
-## Backlog (mittelfristig)
+### misc (mittelfristig)
 - [ ] echtes Python-Paket:  
       `pyproject.toml` mit Build-Backend und Konsolen-Entry-Point `gebueh-cli`, Installation via `pipx` (M)
+- [ ] Ordner-basierte App innerhalb eines (verschlüsselbaren) Containers?
 - [ ] Packen/Entpacken einer Praxis-Sicherung aus der Anwendung heraus (M)
 - [ ] Prüfung der Schreibbarkeit wichtiger Pfade beim Start (S)
-
