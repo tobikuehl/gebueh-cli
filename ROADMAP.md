@@ -12,6 +12,9 @@ Legende: `[ ]` offen · `[x]` erledigt · `(S)`/`(M)`/`(L)` Aufwand
 
 ---
 
+## ToDo
+- [ ] GebüH-Dialoge werfen aktuell Fehler (Honorar geht)
+
 ## v1.3.0 – Struktur & Wartbarkeit (S–M)
 Ziel: Pfade und Schnittstellen aufräumen, ohne das Nutzerverhalten anzufassen.  
 Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert.
@@ -38,7 +41,7 @@ Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat u
 ## v1.4.0 – Rechnungsausgabe bereinigen (S–M)
 Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
 
-- [ ] Honorar-Rechnungen: Spalte **„Ziffer/Code“** weglassen (S)  
+- [ ] Honorar-Rechnungen: Spalte **„Ziffer/Code“** und Angabe **"Patienten-ID"** weglassen (S)  
       GebüH-Rechnungen behalten sie, Honorar-Rechnungen nicht – Template-Abzweig in `vorlage.html`, Testfall ergänzen. Im Changelog unter `Changed` erwähnen.
 - [ ] **Begrüßung personalisieren** (S)
       - [ ] neues optionales Feld in `patienten.csv` (z. B. `anrede`), additive Spaltenerweiterung – passt zum Append-Union-Mechanismus
@@ -52,6 +55,7 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
       - [ ] Docx wird `Deprecated`
 - [ ] Grußformel personalisieren: aus `anrede`/`nachname` in patienten.csv (Feld existiert bereits), Fallback auf bisherigen Text (S)
 - [ ] Spalte „Ziffer/Code“ nur bei GebüH: DOCX-Tabelle und vorlage.html, Honorar-Positionen (`code: "—"`) prüfen (S)
+- [ ] Speicherung der pdf-Datei unter dem Namen `<nummer>_Name.orig.pdf`, damit Änderungen sichtbar sind (S)
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
 
@@ -66,8 +70,6 @@ Alles weitere sind Kann-Entwicklungen, falls die Nutzerzahl `n = 1` überschreit
 - [ ] **Keine Patientendaten ins Log** (Namen, Diagnosen, Beträge, IBAN): zentrale Logger-Hülle, Rechnungsnummern und Fehlerkontext genügen (M)
 
 **Abnahme:** ein Fehlerfall erzeugt einen Log-Eintrag mit Traceback, ohne personenbezogene Angaben.
-
----
 
 ## v1.6.0 – Auswertungen (M)
 Setzt v1.2.0 voraus (Dialogpaket), nutzt `reports.py` und `storage`.  
@@ -106,7 +108,7 @@ Deshalb eine eigene Major-Version mit ausführlicher Release-Note.
 
 ## Backlog
 ### Komfort & Validierung (M)
-Baut auf `paths.py` und der gewonnenen Übersicht auf.
+Baut auf `paths.py` (v2.0) und der gewonnenen Übersicht auf.
 
 - [ ] **Logo-Auswahl grafisch** (M):  
       Dateidialog bzw. Auswahl aus einem Logo-Ordner unter XDG-Daten, Vorschau in der Terminal-/kdialog-Umgebung
@@ -119,7 +121,7 @@ Baut auf `paths.py` und der gewonnenen Übersicht auf.
       Konkretere Ideen tba.
 
 ### Daten-Verwaltung
-- [ ] Template-Import: Hier kann das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`
+- [ ] Template-Import (`install.sh`): Hier kann das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`
 - [ ] Format-Vereinheitlichung von `gebueh_core` und `gebueh_analog`
 
 ### Dokumentation im Betrieb (M)
