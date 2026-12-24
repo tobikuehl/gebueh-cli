@@ -15,9 +15,9 @@ Legende: `[ ]` offen · `[x]` erledigt · `(S)`/`(M)`/`(L)` Aufwand
 ## ToDo
 - [ ] GebüH-Dialoge werfen aktuell Fehler (Honorar geht)
 
-## v1.3.0 – Struktur & Wartbarkeit (S–M)
-Ziel: Pfade und Schnittstellen aufräumen, ohne das Nutzerverhalten anzufassen.  
-Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert.
+## v1.3.0 – Struktur & Wartbarkeit (M)
+Ziel: Pfade und Schnittstellen aufräumen, Wartbarkeit verbessern, ohne das Nutzerverhalten anzufassen.  
+Minor: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert (bis auf die csv-Anpassungen).
 
 - [ ] `CHANGELOG.md` einführen, rückwirkend aus `git log` für 1.0.0–1.1.2 befüllen (S)
 - [ ] CI: `pytest` + `ruff` als Pflichtprüfung, Tag-Konvention `vX.Y.Z` (S)
@@ -36,6 +36,9 @@ Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat u
       - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
       - [ ] akzentfarbe mit Validator und Normalisierung, Anzeige des Werts im Dialog
 - [ ] die `csv`-Dateien (`patienten.csv` und `rechungen.csv`) konvertieren in `utf-8-sig`
+- [ ] Portierung der `gebueh_core.json` und der `gebueh_analog.json` in `csv`-Dateien zur einfacheren Pflege (die Mechanik wie Ziffern-Ausschluss verbleibt im Haupt-Katalog `gebueh_1985.json`)
+      - [ ] Liste an Standard-Ziffern für unterschiedliche Schwerpunkte (Osteopathie, Psychotherapie, TCM) geben, die automatisch eingetragen werden.
+      - [ ] Modul zur Übertragung gewählter Ziffern (ob per Liste oder explizit angegeben) in die `gebueh_core` oder `gebueh_analog`.
 
 **Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar, `csv`-Dateien editierbar.
 
@@ -120,12 +123,6 @@ Baut auf `paths.py` (v2.0) und der gewonnenen Übersicht auf.
 - [ ] **Visualisierung der statistischen Daten** (M):  
       Stelle die statistisch erhobenen Daten dar. Zweck: Identifizierung von Schwachstellen der eigenen Abläufe.  
       Konkretere Ideen tba.
-
-### Daten-Verwaltung
-- [ ] Template-Import (`install.sh`):  
-      Hier könnte das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`  
-      Oder es könnte eine Liste an Standard-Ziffern für unterschiedliche Schwerpunkte (Osteopathie, Psychotherapie, TCM) geben, die automatisch eingetragen werden.
-- [ ] Portierung der `gebueh_core.json` und der `gebueh_analog.json` in `csv`-Dateien zur einfacheren Pflege (die Mechanik wie Ziffern-Ausschluss verbleibt im Haupt-Katalog `gebueh_1985.json`)
 
 ### Dokumentation im Betrieb (M)
 - [ ] README überarbeiten (Installation, täglicher Ablauf, Datenpfade, FAQ) (M)
