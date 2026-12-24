@@ -35,8 +35,9 @@ Reines Minor-Release: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat u
       - [ ] Config-Schreibseite absichern: `config_bearbeiten` schreibt TOML von Hand und verliert dabei Kommentare und unbekannte Schlüssel (z. B. künftiges `[logging]`) → Feldliste als einzige Quelle oder `tomli_w` (M) – Schlüsselnamen und Format bleiben unverändert
       - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
       - [ ] akzentfarbe mit Validator und Normalisierung, Anzeige des Werts im Dialog
+- [ ] die `csv`-Dateien (`patienten.csv` und `rechungen.csv`) konvertieren in `utf-8-sig`
 
-**Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar.
+**Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar, `csv`-Dateien editierbar.
 
 ## v1.4.0 – Rechnungsausgabe bereinigen (S–M)
 Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
@@ -55,7 +56,7 @@ Ziel: die drei konkret anstehenden Ausgabeverbesserungen, jede für sich klein.
       - [ ] Docx wird `Deprecated`
 - [ ] Grußformel personalisieren: aus `anrede`/`nachname` in patienten.csv (Feld existiert bereits), Fallback auf bisherigen Text (S)
 - [ ] Spalte „Ziffer/Code“ nur bei GebüH: DOCX-Tabelle und vorlage.html, Honorar-Positionen (`code: "—"`) prüfen (S)
-- [ ] Speicherung der pdf-Datei unter dem Namen `<nummer>_Name.orig.pdf`, damit Änderungen sichtbar sind (S)
+- [ ] Speicherung der pdf-Datei unter dem Namen `<nummer>_Name.orig.pdf`, damit Änderungen in exportierten PDFs sichtbar sind (S)
 
 **Abnahme:** Beispielrechnungen (GebüH und Honorar) in LibreOffice geöffnet und stichprobenartig gegen das HTML-Original geprüft.
 
@@ -121,8 +122,10 @@ Baut auf `paths.py` (v2.0) und der gewonnenen Übersicht auf.
       Konkretere Ideen tba.
 
 ### Daten-Verwaltung
-- [ ] Template-Import (`install.sh`): Hier kann das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`
-- [ ] Format-Vereinheitlichung von `gebueh_core` und `gebueh_analog`
+- [ ] Template-Import (`install.sh`):  
+      Hier könnte das gesamte GebüH importiert werden, mit `echo 'Lösche alles aus dem Katalog, was du nicht regelmäßig brauchst'`  
+      Oder es könnte eine Liste an Standard-Ziffern für unterschiedliche Schwerpunkte (Osteopathie, Psychotherapie, TCM) geben, die automatisch eingetragen werden.
+- [ ] Portierung der `gebueh_core.json` und der `gebueh_analog.json` in `csv`-Dateien zur einfacheren Pflege (die Mechanik wie Ziffern-Ausschluss verbleibt im Haupt-Katalog `gebueh_1985.json`)
 
 ### Dokumentation im Betrieb (M)
 - [ ] README überarbeiten (Installation, täglicher Ablauf, Datenpfade, FAQ) (M)
@@ -131,7 +134,7 @@ Baut auf `paths.py` (v2.0) und der gewonnenen Übersicht auf.
       - [ ] Kurzreferenz zu GebüH-Plausibilität, Analogziffern, Honoraren
 - [ ] optional: Man-Page aus derselben Quelle erzeugen (S)
 
-### misc (mittelfristig)
+### misc
 - [ ] echtes Python-Paket:  
       `pyproject.toml` mit Build-Backend und Konsolen-Entry-Point `gebueh-cli`, Installation via `pipx` (M)
 - [ ] Ordner-basierte App innerhalb eines (verschlüsselbaren) Containers?
