@@ -129,9 +129,7 @@ def naechste_rechnungsnummer(praefix: str) -> str:
     return f"{praefix}{max_nr + 1:04d}"
 
 
-def dateien_pruefen(silent_ok: bool = False) -> bool:
-    fehler = []
-
+def _pruefe_config(fehler: list[str]) -> None:
     try:
         cfg = load_config()
         for sec in ("system", "praxis", "bank", "tarif_hinweise"):
@@ -140,47 +138,44 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
     except (tomllib.TOMLDecodeError, OSError) as e:
         fehler.append(f"config.toml Syntaxfehler: {e}")
 
+
+def _pruefe_core_katalog(fehler: list[str]) -> None:
     try:
         core = load_json(CORE_FILE)
         if "ziffern" not in core or not isinstance(core["ziffern"], dict):
             fehler.append("data/gebueh_core.json: Objekt 'ziffern' fehlt.")
-        else:
-            for code, info in core["ziffern"].items():
-                if "beschreibung" not in info or "max" not in info:
-                    fehler.append(
-                        f"data/gebueh_core.json: Ziffer '{code}' fehlen 'beschreibung' oder 'max'."
-                    )
+            return
+        for code, info in core["ziffern"].items():
+            if "beschreibung" not in info or "max" not in info:
+                fehler.append(
+                    f"data/gebueh_core.json: Ziffer '{code}' fehlen 'beschreibung' oder 'max'."
+                )
     except (json.JSONDecodeError, OSError) as e:
         fehler.append(f"data/gebueh_core.json Syntaxfehler: {e}")
 
+
+def _pruefe_analog_katalog(fehler: list[str]) -> None:
     try:
         analog = load_json(ANALOG_FILE)
         if not isinstance(analog, list):
             fehler.append("data/gebueh_analog.json: Muss eine JSON-Liste [...] sein.")
-        else:
-            for idx, item in enumerate(analog):
-                for key in ("code", "analog_zu", "beschreibung", "betrag"):
-                    if key not in item:
-                        fehler.append(
-                            f"data/gebueh_analog.json: Eintrag #{idx + 1} fehlt Feld '{key}'."
-                        )
+            return
+        for idx, item in enumerate(analog):
+            for key in ("code", "analog_zu", "beschreibung", "betrag"):
+                if key not in item:
+                    fehler.append(
+                        f"data/gebueh_analog.json: Eintrag #{idx + 1} fehlt Feld '{key}'."
+                    )
     except (json.JSONDecodeError, OSError) as e:
         fehler.append(f"data/gebueh_analog.json Syntaxfehler: {e}")
 
+
+def _pruefe_csv_dateien(fehler: list[str]) -> None:
     csv_checks = [
-        (
-            PATIENTEN_FILE,
-            {"id", "vorname", "nachname", "strasse", "plz", "ort", "tarif"},
-        ),
+        (PATIENTEN_FILE, {"id", "vorname", "nachname", "strasse", "plz", "ort", "tarif"}),
         (
             RECHNUNGEN_FILE,
-            {
-                "rechnungsnummer",
-                "rechnungsdatum",
-                "patient_id",
-                "gesamtbetrag",
-                "status",
-            },
+            {"rechnungsnummer", "rechnungsdatum", "patient_id", "gesamtbetrag", "status"},
         ),
     ]
     for path, req_cols in csv_checks:
@@ -191,10 +186,19 @@ def dateien_pruefen(silent_ok: bool = False) -> bool:
                 fehlend = req_cols - headers
                 if fehlend:
                     fehler.append(
-                        f"{path.name}: Fehlende Spalten {sorted(fehlend)} (Trennzeichen ';' beachten!)."
+                        f"{path.name}: Fehlende Spalten {sorted(fehlend)} "
+                        "(Trennzeichen ';' beachten!)."
                     )
         except (OSError, UnicodeDecodeError, csv.Error) as e:
             fehler.append(f"{path.name} Lesefehler: {e}")
+
+
+def dateien_pruefen(silent_ok: bool = False) -> bool:
+    fehler: list[str] = []
+    _pruefe_config(fehler)
+    _pruefe_core_katalog(fehler)
+    _pruefe_analog_katalog(fehler)
+    _pruefe_csv_dateien(fehler)
 
     if fehler:
         print("\n✖ SYNTAX- / STRUKTURFEHLER GEFUNDEN:")

@@ -1,4 +1,5 @@
 import copy
+import csv
 import tempfile
 import tomllib
 from pathlib import Path
@@ -12,6 +13,7 @@ from dialogs import (
     erzeuge_girocode_png_bytes,
     iban_validieren,
     logo_pfad_validieren,
+    patient_dialog,
 )
 from ui import Abbruch
 
@@ -178,3 +180,48 @@ def test_patient_anlegen_bricht_bei_esc_mit_abbruch_aus(projekt, monkeypatch):
     with pytest.raises(Abbruch):
         dialogs.patient_anlegen()
 
+def _patch_dialog_answers(monkeypatch, selects, texts):
+    """Ersetzt questionary.select/text durch Mocks mit vorgegebenen Antworten."""
+    select = MagicMock()
+    select.return_value.ask.side_effect = list(selects)
+    text = MagicMock()
+    text.return_value.ask.side_effect = list(texts)
+    monkeypatch.setattr("questionary.select", select)
+    monkeypatch.setattr("questionary.text", text)
+
+
+def _csv_zeilen(pfad):
+    with open(pfad, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+# ---------------------------------------------------------------- patient_anlegen
+
+
+def test_patient_anlegen_erstellt_neue_patient(projekt, monkeypatch):
+    _patch_dialog_answers(
+        monkeypatch,
+        selects=["Herr", "gebueh"],
+        texts=[
+            "Dr.", "Mara", "Mustermann", "1980-01-01", "", "Musterstraße 1",
+            "12345", "Berlin", "",
+        ],
+    )
+    monkeypatch.setattr(patient_dialog, "PATIENTEN_FILE", projekt.patienten)
+
+    row = dialogs.patient_anlegen()
+
+    assert row["id"] == "P002"
+    assert row["anrede"] == "Herr"
+    assert row["titel"] == "Dr."
+    assert row["vorname"] == "Mara"
+    assert row["nachname"] == "Mustermann"
+    assert row["geburtsdatum"] == "1980-01-01"
+    assert row["strasse"] == "Musterstraße 1"
+    assert row["plz"] == "12345"
+    assert row["ort"] == "Berlin"
+    assert row["tarif"] == "gebueh"
+    assert row["patientenhonorar"] == ""
+
+    zeilen = _csv_zeilen(projekt.patienten)
+    assert zeilen[-1]["id"] == "P002"
+    assert zeilen[-1]["vorname"] == "Mara"

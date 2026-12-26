@@ -32,45 +32,59 @@ def _basis_codes(ziffern_feld: str) -> list[str]:
     return codes
 
 
+def _warnungen_fuer_tag(
+    tag: str, tag_pos: list[Position], tarif: Tarif, katalog: dict[str, Ziffer]
+) -> list[str]:
+    warnungen: list[str] = []
+    codes_am_tag = [p["basis_code"] for p in tag_pos]
+    for p in tag_pos:
+        z_info = katalog.get(p["basis_code"])
+        if not z_info:
+            continue
+        if z_info.get("ausschluss_alle_anderen") and len(codes_am_tag) > 1:
+            warnungen.append(
+                f"[{tag}] Ziffer {p['code']}: Nicht neben anderen Leistungen am selben Tag."
+            )
+        for verboten in z_info.get("ausschluss_gleicher_tag", []):
+            if verboten in codes_am_tag:
+                warnungen.append(
+                    f"[{tag}] Ziffer {p['code']} schließt Ziffer {verboten} am selben Tag aus."
+                )
+        if tarif == "gebueh" and p["betrag"] > z_info["max"]:
+            warnungen.append(
+                f"[{tag}] Ziffer {p['code']}: {p['betrag']:.2f} € überschreitet "
+                f"GebüH-Höchstsatz ({z_info['max']:.2f} €)."
+            )
+    return warnungen
+
+
+def _fruehere_ziffern_im_fall(patient_id: str) -> list[str]:
+    rechnungen = load_csv(RECHNUNGEN_FILE)
+    grenze = datetime.now() - timedelta(days=183)
+    fruehere: list[str] = []
+    for r in rechnungen:
+        if r.get("patient_id") != patient_id:
+            continue
+        try:
+            if datetime.strptime(r["rechnungsdatum"], "%Y-%m-%d") >= grenze:
+                fruehere.extend(_basis_codes(r.get("ziffern", "")))
+        except ValueError:
+            pass
+    return fruehere
+
+
 def plausibilitaetspruefung(
     patient_id: str, positionen: list[Position], katalog: dict[str, Ziffer], tarif: Tarif
 ) -> list[str]:
-    warnungen = []
+    warnungen: list[str] = []
     nach_tag: dict[str, list[Position]] = {}
     for pos in positionen:
         nach_tag.setdefault(pos["tag"], []).append(pos)
 
     for tag, tag_pos in nach_tag.items():
-        codes_am_tag = [p["basis_code"] for p in tag_pos]
-        for p in tag_pos:
-            z_info = katalog.get(p["basis_code"])
-            if not z_info:
-                continue
-            if z_info.get("ausschluss_alle_anderen") and len(codes_am_tag) > 1:
-                warnungen.append(
-                    f"[{tag}] Ziffer {p['code']}: Nicht neben anderen Leistungen am selben Tag."
-                )
-            for verboten in z_info.get("ausschluss_gleicher_tag", []):
-                if verboten in codes_am_tag:
-                    warnungen.append(
-                        f"[{tag}] Ziffer {p['code']} schließt Ziffer {verboten} am selben Tag aus."
-                    )
-            if tarif == "gebueh" and p["betrag"] > z_info["max"]:
-                warnungen.append(
-                    f"[{tag}] Ziffer {p['code']}: {p['betrag']:.2f} € überschreitet GebüH-Höchstsatz ({z_info['max']:.2f} €)."
-                )
+        warnungen.extend(_warnungen_fuer_tag(tag, tag_pos, tarif, katalog))
 
-    rechnungen = load_csv(RECHNUNGEN_FILE)
-    grenze = datetime.now() - timedelta(days=183)
-    fruehere_ziffern = []
-    for r in rechnungen:
-        if r.get("patient_id") == patient_id:
-            try:
-                if datetime.strptime(r["rechnungsdatum"], "%Y-%m-%d") >= grenze:
-                    fruehere_ziffern.extend(_basis_codes(r.get("ziffern", "")))
-            except ValueError:
-                pass
-
+    fruehere_ziffern = _fruehere_ziffern_im_fall(patient_id)
     alle_neuen_basis = [p["basis_code"] for p in positionen]
     for code in set(alle_neuen_basis):
         z_info = katalog.get(code)
@@ -82,12 +96,14 @@ def plausibilitaetspruefung(
             warnungen.append(
                 f"Ziffer {code}: Maximal 1x im Behandlungs-/Krankheitsfall (6 Monate) zulässig."
             )
-
     return warnungen
 
 
 def analogziffer_anlegen():
-    analog_liste = [analog_aus_item(i) for i in (load_json(ANALOG_FILE) if ANALOG_FILE.exists() else [])]
+    analog_liste = [
+        analog_aus_item(i)
+        for i in (load_json(ANALOG_FILE) if ANALOG_FILE.exists() else [])
+    ]
     full_katalog = load_json(FULL_FILE)["ziffern"]
 
     existing_codes = {a["code"] for a in analog_liste}
@@ -139,7 +155,10 @@ def analogziffer_anlegen():
         begruendung = (
             frage_text(
                 "Begründung (erscheint als Fußnote):",
-                default="Analoge Bewertung gemäß GebüH-Grundsätzen nach Art, Kosten- und Zeitaufwand.",
+                default=(
+                    "Analoge Bewertung gemäß GebüH-Grundsätzen "
+                    "nach Art, Kosten- und Zeitaufwand."
+                ),
             )
         )
 

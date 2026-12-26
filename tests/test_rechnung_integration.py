@@ -4,7 +4,13 @@ from datetime import datetime
 from unittest.mock import MagicMock
 
 import dialogs
+import pytest
 from docx import Document
+
+pytestmark = pytest.mark.skipif(
+    isinstance(Document, MagicMock),
+    reason="python-docx nicht installiert (docx ist im Teststub gemockt)",
+)
 
 
 def _dialoge(monkeypatch, *, selects, texts, checkboxes=(), confirms=(False,)):
@@ -108,3 +114,62 @@ def test_vorlage_escaped_html_in_patientendaten(projekt, monkeypatch):
     assert "<b>Mara</b>" not in html_out          # rohes Tag wurde nicht übernommen
     assert "&lt;b&gt;Mara&lt;/b&gt; &amp; Co" in html_out
 
+
+
+def _csv_zeilen(pfad):
+    with open(pfad, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def test_neue_rechnung_ohne_positionen_bricht_ab(projekt, monkeypatch):
+    _dialoge(
+        monkeypatch,
+        selects=["P001 | Mustermann, Mara (gebueh)", "gebueh", "gebueh_core.json"],
+        texts=["2026-03-01", "Lumbalgie", "2026-03-01"],
+        checkboxes=[[]],
+    )
+    dialogs.neue_rechnung()
+
+    assert len(_csv_zeilen(projekt.rechnungen)) == 0
+
+
+def test_neue_rechnung_honorar_ohne_honorar_betrag_bricht_ab(projekt, monkeypatch):
+    _dialoge(
+        monkeypatch,
+        selects=["P001 | Mustermann, Mara (gebueh)", "honorar", None],
+        texts=["2026-03-01", "Lumbalgie", "2026-03-01"],
+    )
+    dialogs.neue_rechnung()
+
+    assert len(_csv_zeilen(projekt.rechnungen)) == 0
+
+
+def test_neue_rechnung_waehlt_neuen_patient_ueber_plus_option(projekt, monkeypatch):
+    monkeypatch.setattr(
+        "dialogs.patient_dialog.patient_anlegen",
+        lambda: {
+            "id": "P002",
+            "anrede": "Herr",
+            "vorname": "Neu",
+            "nachname": "Patient",
+            "tarif": "gebueh",
+            "co": "",
+            "strasse": "Musterstraße 1",
+            "plz": "12345",
+            "ort": "Berlin",
+        },
+    )
+    _dialoge(
+        monkeypatch,
+        selects=["+ Neuen Patienten anlegen", "gebueh", "gebueh_core.json"],
+        texts=["2026-03-01", "Lumbalgie", "2026-03-01"],
+        checkboxes=[[("gebueh", "1")]],
+    )
+    monkeypatch.setattr(dialogs, "HTML", MagicMock())
+    monkeypatch.setattr(dialogs.subprocess, "Popen", MagicMock())
+
+    dialogs.neue_rechnung()
+
+    zeilen = _csv_zeilen(projekt.rechnungen)
+    assert len(zeilen) == 1
+    assert zeilen[0]["patient_id"] == "P002"

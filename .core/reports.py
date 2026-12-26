@@ -132,9 +132,14 @@ def zahlungserinnerung_pruefen():
         rechnungsnummer=f"{nr} (Zahlungserinnerung)",
         rechnungsdatum=heute_str,
         faellig_datum=neue_frist,
-        diagnose=f"Zahlungserinnerung zur Rechnung {nr} vom {r['rechnungsdatum']} ({r['diagnose']})",
+        diagnose=(
+            f"Zahlungserinnerung zur Rechnung {nr} vom {r['rechnungsdatum']} ({r['diagnose']})"
+        ),
         tarif=r["tarif"],
-        tarif_hinweis="Sollte sich Ihre Zahlung mit diesem Schreiben gekreuzt haben, betrachten Sie diese Erinnerung bitte als gegenstandslos.",
+        tarif_hinweis=(
+            "Sollte sich Ihre Zahlung mit diesem Schreiben gekreuzt haben, "
+            "betrachten Sie diese Erinnerung bitte als gegenstandslos."
+        ),
         positionen=[
             {
                 "tag": r["rechnungsdatum"],

@@ -10,10 +10,14 @@ from ui import Abbruch
 RECHNUNGEN = (
     "rechnungsnummer;rechnungsdatum;behandlungstage;patient_id;patient_name;"
     "diagnose;tarif;ziffern;gesamtbetrag;status;pdf_datei\n"
-    "2026-0001;2026-01-10;2026-01-10;P001;Mara Mustermann;Lumbalgie;gebueh;1;100.00;bezahlt;archiv/2026-0001_Mustermann.pdf\n"
-    "2026-0002;2026-02-05;2026-02-05;P001;Mara Mustermann;Lumbalgie;honorar;—;50.00;offen;archiv/2026-0002_Mustermann.pdf\n"
-    "2026-0003;2026-03-01;2026-03-01;P001;Mara Mustermann;Lumbalgie;honorar;—;75.00;storniert;archiv/2026-0003_Mustermann.pdf\n"
-    "2025-0001;2025-11-01;2025-11-01;P001;Mara Mustermann;Lumbalgie;gebueh;1;40.00;bezahlt;archiv/2025-0001_Mustermann.pdf\n"
+    "2026-0001;2026-01-10;2026-01-10;P001;Mara Mustermann;Lumbalgie;gebueh;1;100.00;"
+    "bezahlt;archiv/2026-0001_Mustermann.pdf\n"
+    "2026-0002;2026-02-05;2026-02-05;P001;Mara Mustermann;Lumbalgie;honorar;—;50.00;"
+    "offen;archiv/2026-0002_Mustermann.pdf\n"
+    "2026-0003;2026-03-01;2026-03-01;P001;Mara Mustermann;Lumbalgie;honorar;—;75.00;"
+    "storniert;archiv/2026-0003_Mustermann.pdf\n"
+    "2025-0001;2025-11-01;2025-11-01;P001;Mara Mustermann;Lumbalgie;gebueh;1;40.00;"
+    "bezahlt;archiv/2025-0001_Mustermann.pdf\n"
 )
 
 
@@ -92,8 +96,10 @@ def test_steuer_export_ueberspringt_fehlende_belege(projekt, monkeypatch, capsys
     projekt.rechnungen.write_text(
         "rechnungsnummer;rechnungsdatum;behandlungstage;patient_id;patient_name;"
         "diagnose;tarif;ziffern;gesamtbetrag;status;pdf_datei\n"
-        "2026-0001;2026-01-10;2026-01-10;P001;Mara Mustermann;Lumbalgie;gebueh;1;100.00;bezahlt;archiv/2026-0001_Mustermann.pdf\n"
-        "2026-0002;2026-02-05;2026-02-05;P001;Mara Mustermann;Lumbalgie;honorar;—;50.00;offen;archiv/fehlt.pdf\n",
+        "2026-0001;2026-01-10;2026-01-10;P001;Mara Mustermann;Lumbalgie;gebueh;1;100.00;"
+        "bezahlt;archiv/2026-0001_Mustermann.pdf\n"
+        "2026-0002;2026-02-05;2026-02-05;P001;Mara Mustermann;Lumbalgie;honorar;—;50.00;"
+        "offen;archiv/fehlt.pdf\n",
         encoding="utf-8",
     )
     (projekt.archiv / "2026-0001_Mustermann.pdf").write_bytes(b"%PDF-1.4")
