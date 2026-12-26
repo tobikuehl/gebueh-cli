@@ -19,3 +19,4 @@ source = [".core"]
 
 [tool.coverage.report]
 skip_empty = true
+fail_under = 83

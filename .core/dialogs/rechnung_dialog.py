@@ -1,9 +1,10 @@
 import base64
 from datetime import datetime, timedelta
+from typing import cast
 
 from honorare import honorar_betrag_waehlen
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from model import patient_aus_row
+from model import Patient, patient_aus_row
 from ui import frage_text, frage_wahl
 
 from .documents import erzeuge_docx_rechnung, erzeuge_girocode_png_bytes
@@ -73,7 +74,7 @@ def _tage_fragen(default: str) -> list[str]:
 
 
 def _honorar_positionen(tage: list[str], patient: dict, praxis: dict) -> list[dict] | None:
-    honorar_betrag = honorar_betrag_waehlen(patient, praxis)
+    honorar_betrag = honorar_betrag_waehlen(cast(Patient, patient), praxis)
     if honorar_betrag is None:
         return None
     default_leistung = praxis.get("honorar_leistung", "Osteopathische Behandlung")

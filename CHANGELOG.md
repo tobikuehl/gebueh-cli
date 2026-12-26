@@ -10,7 +10,6 @@ Sechs Kategorien (Added, Changed, Deprecated, Removed, Fixed, Security) sind mö
 Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
 
 - [ ] CHANGELOG.md anlegen (Keep a Changelog), rückwirkend 1.0.0–1.1.2 (S)
-- [ ] CI: pytest + Ruff (S)
 - [ ] .core/ → core/, .templates/ → templates/ (S)
 - [ ] gebueh-cli.desktop ins Mutterverzeichnis verschieben (S)
 
@@ -33,6 +32,9 @@ Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
       - [x] Rechnung, Patient, Status, Katalog, Config getrennt
       - [x] Geschäftslogik nach honorare.py / gebueh.py
       - [x] Aufrufer bleibt unverändert
+- [x] CI: pytest + Ruff (S): CI in zwei Jobs gesplittet
+      - [x] lint: Ruff + Mypy
+      - [x] test: pytest mit Coverage (inkl. fail_under aus pyproject.toml)
 
 ### Changed
 

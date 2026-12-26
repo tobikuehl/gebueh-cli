@@ -1,6 +1,9 @@
 """GebuH-Positionauswahl: Katalog laden und Positionen pro Behandlungstag waehlen."""
 
+from typing import cast
+
 from gebueh import plausibilitaetspruefung
+from model import Position, Tarif
 from ui import frage_ja_nein, frage_mehrfach, frage_wahl
 
 
@@ -120,7 +123,12 @@ def _gebueh_positionen(tage: list[str], patient: dict, tarif: str, cfg: dict, de
             print("✖ Keine Positionen ausgewählt. Abbruch.")
             return None, katalog
 
-        warnungen = plausibilitaetspruefung(patient["id"], positionen, katalog, tarif)
+        warnungen = plausibilitaetspruefung(
+            patient["id"],
+            cast(list[Position], positionen),
+            katalog,
+            cast(Tarif, tarif),
+        )
         if not warnungen:
             return positionen, katalog
 
