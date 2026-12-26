@@ -36,15 +36,7 @@ def load_config() -> dict:
     with open(CONFIG_FILE, "rb") as f:
         cfg = tomllib.load(f)
 
-    praxis = cfg.setdefault("praxis", {})
-    if "plz" not in praxis or "ort" not in praxis:
-        plz_ort = praxis.get("plz_ort", "").strip()
-        teile = plz_ort.split(maxsplit=1)
-        praxis.setdefault("plz", teile[0] if teile else "")
-        praxis.setdefault("ort", teile[1] if len(teile) > 1 else "")
-    plz = praxis.get("plz", "").strip()
-    ort = praxis.get("ort", "").strip()
-    praxis["plz_ort"] = f"{plz} {ort}".strip()
+    cfg.setdefault("praxis", {})
     return cfg
 
 

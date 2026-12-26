@@ -16,19 +16,19 @@ from storage import (
 )
 
 
-def test_load_config_ergaenzt_plz_und_ort_aus_altem_plz_ort_feld():
+def test_load_config_ignoriert_altes_plz_ort_feld():
     with tempfile.TemporaryDirectory() as temp_dir:
         config_file = Path(temp_dir) / "config.toml"
         config_file.write_text(
-            '[praxis]\nstrasse = "Musterstraße 12"\nplz_ort = "12345 Berlin"\n',
+            '[praxis]\nstrasse = "Musterstraße 12"\n',
             encoding="utf-8",
         )
         with patch("storage.CONFIG_FILE", config_file):
             cfg = load_config()
     praxis = cfg["praxis"]
-    assert praxis["plz"] == "12345"
-    assert praxis["ort"] == "Berlin"
-    assert praxis["plz_ort"] == "12345 Berlin"
+    assert "plz" not in praxis
+    assert "ort" not in praxis
+    assert "plz_ort" not in praxis
 
 
 def test_append_csv_erweitert_bestehende_spalten_ohne_datenverlust():

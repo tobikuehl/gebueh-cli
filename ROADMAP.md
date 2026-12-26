@@ -1,4 +1,3 @@
-@ -1,140 +0,0 @@
 # ROADMAP – gebueh-cli
 Versionen werden beim Release vergeben; die hier genannte Nummer ist die erwartete, verbindlich ist das CHANGELOG.
 
@@ -19,8 +18,6 @@ Legende: `[ ]` offen · `[x]` erledigt · `(S)`/`(M)`/`(L)` Aufwand
 Ziel: Pfade und Schnittstellen aufräumen, Wartbarkeit verbessern, ohne das Nutzerverhalten anzufassen.  
 Minor: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert (bis auf die csv-Anpassungen).
 
-- [ ] `CHANGELOG.md` einführen, rückwirkend aus `git log` für 1.0.0–1.1.2 befüllen (S)
-- [ ] CI: `pytest` + `ruff` als Pflichtprüfung, Tag-Konvention `vX.Y.Z` (S)
 - [ ] `.core/` → `core/` (S)  
       Betroffen: `install.sh` (REQUIRED_FILES), `gebueh.sh`, `.desktop.example`, `tests/conftest.py`, `pyproject.toml` (Ruff/pytest/Coverage-Pfade), README-Baum
 - [ ] `.templates/` → `templates/` (S) – Punkt-Präfixe nur noch für Tool-Generiertes
@@ -30,15 +27,18 @@ Minor: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert (bi
       - [ ] je Datei: Rechnungsanlage, Patientenstamm, Status/Offene Posten, Katalog-Editor, Praxisdaten/Config
       - [ ] gemeinsame questionary-Bausteine in `_common.py` oder `ui.py`
       - [ ] Config-Schreibseite absichern: `config_bearbeiten` schreibt TOML von Hand und verliert dabei Kommentare und unbekannte Schlüssel (z. B. künftiges `[logging]`) → Feldliste als einzige Quelle oder `tomli_w` (M) – Schlüsselnamen und Format bleiben unverändert
-      - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
       - [ ] akzentfarbe mit Validator und Normalisierung, Anzeige des Werts im Dialog
       - [x] Geschäftslogik aus den Dialogen nach `honorare.py` / `gebueh.py` verschieben – Dialoge rufen nur auf
       - [x] GiroCode-Erzeugung und `hex_to_rgb` an ihren fachlichen Ort (Rechnungs-Pipeline bzw. Template-Helfer) umziehen
       - [x] öffentliche Aufrufe unverändert (`rechnung.main` merkt nichts)
+      - [x] GebuH-Positionauswahl-Helfer (`_katalog_waehlen`, `_ziffern_choices`, `_position_auswahl`, `_gebueh_positionen`) aus `rechnung_dialog.py` in `positionen.py` aufgeteilt
+      - [x] Artefakt `plz_ort` entfernt (wurde nur berechnet, nie gespeichert) (S)
 - [ ] die `csv`-Dateien (`patienten.csv` und `rechungen.csv`) konvertieren in `utf-8-sig`
 - [ ] Portierung der `gebueh_core.json` und der `gebueh_analog.json` in `csv`-Dateien zur einfacheren Pflege (die Mechanik wie Ziffern-Ausschluss verbleibt im Haupt-Katalog `gebueh_1985.json`)
       - [ ] Liste an Standard-Ziffern für unterschiedliche Schwerpunkte (Osteopathie, Psychotherapie, TCM) geben, die automatisch eingetragen werden.
       - [ ] Modul zur Übertragung gewählter Ziffern (ob per Liste oder explizit angegeben) in die `gebueh_core` oder `gebueh_analog`.
+- [x] `CHANGELOG.md` einführen, rückwirkend aus `git log` für 1.0.0–1.1.2 befüllen (S)
+- [x] CI: `pytest` + `ruff` als Pflichtprüfung, Tag-Konvention `vX.Y.Z` (S)
 
 **Abnahme:** Diff besteht überwiegend aus Umbenennungen, alle Tests unverändert grün, jeder Dialog einzeln testbar, `csv`-Dateien editierbar.
 

@@ -118,7 +118,14 @@ gebueh-cli/
 ├── archiv/                           # Generierte Rechnungs-PDFs und -DOCX (git-ignored)
 ├── .core/                            # Programmlogik & GebüH-1985-Referenz
 │   ├── rechnung.py                   # Einstiegspunkt & Hauptmenü (auch von gebueh.sh gestartet)
-│   ├── dialogs.py                    # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
+│   ├── dialogs/                      # Interaktive Formulare (Neue Rechnung, Patient, Status, Config)
+│   │   ├── __init__.py              # Kompatibilitäts-Fassade (gleiche API)
+│   │   ├── validation.py            # Validierung (nicht_leer, IBAN/BIC, hex_to_rgb)
+│   │   ├── documents.py             # Girocode-PNG, DOCX-Rechnung
+│   │   ├── positionen.py           # GebuH-Positionauswahl (Katalog, Ziffern, Analoge)
+│   │   ├── patient_dialog.py        # patient_anlegen
+│   │   ├── rechnung_dialog.py       # neue_rechnung (Flow + Helfer)
+│   │   └── config_dialog.py         # config_bearbeiten
 │   ├── gebueh.py                     # GebüH-Plausibilitätsprüfung, Analogziffern & Katalog-Editor
 │   ├── storage.py                    # Datei-Helfer (TOML, JSON, CSV, Rechnungsnummer, Syntax-Check)
 │   ├── ui.py                         # Sicherungs-Helfer für die questionary-Imports
@@ -138,11 +145,13 @@ gebueh-cli/
 ├── tests/                            # Automatisierte Tests (pytest)
 │   ├── conftest.py                   # sys.path, optionale Modul-Stubs, Fixture "projekt"
 │   ├── test_honorare.py              # Honorarauswahl, honorar_validieren
+│   ├── test_documents.py            # GiroCode-PNG, DOCX (Logo, Begrüßung, Analog, Schlusstext)
 │   ├── test_storage.py               # Config-Migration, CSV-Helfer, Rechnungsnummer, dateien_pruefen
 │   ├── test_gebueh_plausibilitaet.py # Höchstsatz, Ausschlüsse, max_pro_fall
 │   ├── test_dialogs.py               # IBAN/BIC/Logo, GiroCode, config_bearbeiten, hex_to_rgb
 │   ├── test_reports.py               # status_aendern, steuer_export, fehlende Belege
 │   ├── test_rechnung_integration.py  # neue_rechnung (gebueh + honorar), Template-Escaping
+│   ├── test_ui.py                   # ui-Abbruch (ESC/Ctrl+C)
 │   └── test_rechnung_cli.py          # Einstiegspunkt rechnung.py: --action, Hauptmenü
 └── .github/workflows/
     └── ci.yml                        # GitHub Actions CI Workflow

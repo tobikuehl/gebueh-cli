@@ -30,7 +30,6 @@ def _sammle_praxisdaten(praxis: dict) -> None:
     praxis["strasse"] = _frage("Straße & Hausnummer:", default=praxis.get("strasse", ""))
     praxis["plz"] = _frage("PLZ:", default=praxis.get("plz", ""), validate=nicht_leer)
     praxis["ort"] = _frage("Ort:", default=praxis.get("ort", ""), validate=nicht_leer)
-    praxis["plz_ort"] = f"{praxis['plz']} {praxis['ort']}".strip()
     praxis["telefon"] = _frage("Telefon:", default=praxis.get("telefon", ""))
     praxis["email"] = _frage("E-Mail:", default=praxis.get("email", ""))
     praxis["web"] = _frage("Website:", default=praxis.get("web", ""))
