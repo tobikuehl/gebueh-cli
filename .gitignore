@@ -4,12 +4,15 @@ archiv/
 gebueh-cli.desktop
 
 # Test- und Lint-Artefakte
-.coverage
-.coverage.*
 htmlcov/
 .pytest_cache/
 .ruff_cache/
 __pycache__/
+.coverage
+.coverage.*
+.devtool/
 .venv/
+.vscode/
+/.vscode
 *.pyc
 *.py[cod]
