@@ -173,3 +173,31 @@ def test_neue_rechnung_waehlt_neuen_patient_ueber_plus_option(projekt, monkeypat
     zeilen = _csv_zeilen(projekt.rechnungen)
     assert len(zeilen) == 1
     assert zeilen[0]["patient_id"] == "P002"
+
+
+def test_neue_rechnung_mit_beispielkatalog_und_analog_katalog(projekt, monkeypatch):
+    from pathlib import Path
+
+    core_pfad = Path(__file__).resolve().parent.parent / ".templates" / "gebueh_core.example.json"
+    analog_pfad = (
+        Path(__file__).resolve().parent.parent / ".templates" / "gebueh_analog.example.json"
+    )
+    projekt.core_json.write_text(core_pfad.read_text(encoding="utf-8"), encoding="utf-8")
+    projekt.analog_json.write_text(analog_pfad.read_text(encoding="utf-8"), encoding="utf-8")
+
+    _dialoge(
+        monkeypatch,
+        selects=["P001 | Mustermann, Mara (gebueh)", "gebueh", "gebueh_core.json"],
+        texts=["2026-03-01", "Lumbalgie", "2026-03-01"],
+        checkboxes=[[("gebueh", "1"), ("analog", "A1")]],
+    )
+    monkeypatch.setattr(dialogs, "HTML", MagicMock())
+    monkeypatch.setattr(dialogs.subprocess, "Popen", MagicMock())
+
+    dialogs.neue_rechnung()
+
+    with open(projekt.rechnungen, encoding="utf-8", newline="") as f:
+        zeilen = list(csv.DictReader(f, delimiter=";"))
+    assert len(zeilen) == 1
+    assert zeilen[0]["ziffern"] == "1, A1 (analog 13.1)"
+    assert zeilen[0]["gesamtbetrag"] == "51.50"

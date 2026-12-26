@@ -35,7 +35,8 @@ def _ziffern_choices(
             if info.get("ausschluss_alle_anderen")
             else (f" [exkl: {','.join(exkl)}]" if exkl else "")
         )
-        titel = f"{code:>5} | {info['beschreibung'][:48]:<48} ({info['max']:.2f} €){exkl_txt}"
+        max_txt = f" ({info['max']:.2f} €)" if info.get("max") is not None else ""
+        titel = f"{code:>5} | {info['beschreibung'][:48]:<48}{max_txt}{exkl_txt}"
         choices.append(
             questionary.Choice(
                 title=titel,

@@ -6,23 +6,19 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 Sechs Kategorien (Added, Changed, Deprecated, Removed, Fixed, Security) sind möglich.
 
 ## Planung
-### Nächste Version: v1.2.0 – Struktur & Wartbarkeit
+### Nächste Version: v1.3.0 – Struktur & Wartbarkeit
 Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
 
 - [ ] CHANGELOG.md anlegen (Keep a Changelog), rückwirkend 1.0.0–1.1.2 (S)
 - [ ] CI: pytest + Ruff (S)
 - [ ] .core/ → core/, .templates/ → templates/ (S)
 - [ ] gebueh-cli.desktop ins Mutterverzeichnis verschieben (S)
-- [ ] dialogs.py in Paket core/dialogs/ aufteilen (M)
-      - [ ] Rechnung, Patient, Status, Katalog, Config getrennt
-      - [ ] Geschäftslogik nach honorare.py / gebueh.py
-      - [ ] Aufrufer bleibt unverändert
 
 ### Danach
-- [ ] v1.3.0: Spalte „Ziffer/Code“ nur bei GebüH-Rechnungen (S)
-- [ ] v1.3.0: Grußformel aus patienten.csv personalisieren (S)
-- [ ] v1.3.0: DOCX → ODT (M)
-- [ ] v1.4.0: Logging via logging, keine Patientendaten im Log (M)
+- [ ] v1.4.0: Spalte „Ziffer/Code“ nur bei GebüH-Rechnungen (S)
+- [ ] v1.4.0: Grußformel aus patienten.csv personalisieren (S)
+- [ ] v1.4.0: DOCX → ODT (M)
+- [ ] v1.5.0: Logging via logging, keine Patientendaten im Log (M)
 - [ ] v2.0.0: XDG-Pfade + Migration + Installer-Umbau (L) ← BREAKING
 - [ ] v2.1.0: Hex-Farbe anzeigen, Logo-Auswahl grafisch,
       Steuernummer-Plausibilität, Vorschau Rechnungsnummer (M)
@@ -32,7 +28,11 @@ Ziel: aufräumen, ohne das Nutzerverhalten zu ändern.
 ---
 
 ## [Unreleased]
-- Geändert: Tags v1/v1.1 zu v1.0.0/v1.1.0 normalisiert (Tag-Umbenennung, keine Codeänderung).
+- [x] Geändert: Tags v1/v1.1 zu v1.0.0/v1.1.0 normalisiert (Tag-Umbenennung, keine Codeänderung).
+- [x] dialogs.py in Paket core/dialogs/ aufteilen (M)
+      - [x] Rechnung, Patient, Status, Katalog, Config getrennt
+      - [x] Geschäftslogik nach honorare.py / gebueh.py
+      - [x] Aufrufer bleibt unverändert
 
 ### Changed
 

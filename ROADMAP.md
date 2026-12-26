@@ -29,12 +29,12 @@ Minor: Kein Bruch; Repo-intern und Feldvalidierung, Dateiformat unverändert (bi
 - [ ] `dialogs.py` (~1k Zeilen) in ein Paket `core/dialogs/` aufteilen (M)
       - [ ] je Datei: Rechnungsanlage, Patientenstamm, Status/Offene Posten, Katalog-Editor, Praxisdaten/Config
       - [ ] gemeinsame questionary-Bausteine in `_common.py` oder `ui.py`
-      - [ ] Geschäftslogik aus den Dialogen nach `honorare.py` / `gebueh.py` verschieben – Dialoge rufen nur auf
-      - [ ] GiroCode-Erzeugung und `hex_to_rgb` an ihren fachlichen Ort (Rechnungs-Pipeline bzw. Template-Helfer) umziehen
-      - [ ] öffentliche Aufrufe unverändert (`rechnung.main` merkt nichts)
       - [ ] Config-Schreibseite absichern: `config_bearbeiten` schreibt TOML von Hand und verliert dabei Kommentare und unbekannte Schlüssel (z. B. künftiges `[logging]`) → Feldliste als einzige Quelle oder `tomli_w` (M) – Schlüsselnamen und Format bleiben unverändert
       - [ ] Artefakt `plz_ort` entfernen: wird berechnet, aber nie gespeichert; Fundstellen prüfen (vorlage.html, Erinnerungs-Templates), dort auf `plz` und `ort` trennen (S)
       - [ ] akzentfarbe mit Validator und Normalisierung, Anzeige des Werts im Dialog
+      - [x] Geschäftslogik aus den Dialogen nach `honorare.py` / `gebueh.py` verschieben – Dialoge rufen nur auf
+      - [x] GiroCode-Erzeugung und `hex_to_rgb` an ihren fachlichen Ort (Rechnungs-Pipeline bzw. Template-Helfer) umziehen
+      - [x] öffentliche Aufrufe unverändert (`rechnung.main` merkt nichts)
 - [ ] die `csv`-Dateien (`patienten.csv` und `rechungen.csv`) konvertieren in `utf-8-sig`
 - [ ] Portierung der `gebueh_core.json` und der `gebueh_analog.json` in `csv`-Dateien zur einfacheren Pflege (die Mechanik wie Ziffern-Ausschluss verbleibt im Haupt-Katalog `gebueh_1985.json`)
       - [ ] Liste an Standard-Ziffern für unterschiedliche Schwerpunkte (Osteopathie, Psychotherapie, TCM) geben, die automatisch eingetragen werden.
